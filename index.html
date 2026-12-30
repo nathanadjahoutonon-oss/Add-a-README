@@ -524,6 +524,75 @@
 
   window.ADEUX_GAMES_80 = games;
 })();
+ (function initAdeuxGamesUI() {
+  if (window.ADEUX_GAMES_UI || !window.ADEUX_GAMES_80) return;
+
+  let bar = document.getElementById("a-deux-game-bar");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "a-deux-game-bar";
+    bar.style.cssText = "margin:8px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:8px;";
+    const answerEl = document.querySelector("#answerInput");
+    const anchor = answerEl && answerEl.parentElement ? answerEl.parentElement : document.body;
+    anchor.insertBefore(bar, answerEl || null);
+  }
+
+  bar.innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="gameSelect" style="flex:1;min-width:140px;padding:7px;border-radius:8px;">
+        <option value="pile_ou_face">Pile ou face (80)</option>
+        <option value="defi_30s">Défi 30s (80)</option>
+        <option value="action_verite">Action ou Vérité express (80)</option>
+        <option value="vrai_faux">Vrai / Faux (80)</option>
+      </select>
+      <select id="modeSelect" style="flex:1;min-width:150px;padding:7px;border-radius:8px;"></select>
+      <button id="nextGameItemBtn" type="button" style="padding:7px 10px;border-radius:8px;cursor:pointer;">Carte suivante</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input id="freeGageInput" type="text" placeholder="Ton gage libre (ou consigne photo)..." style="flex:1;min-width:180px;padding:7px;border-radius:8px;" />
+      <select id="freeGageChannel" style="padding:7px;border-radius:8px;">
+        <option value="app">Appli</option>
+        <option value="whatsapp">WhatsApp</option>
+      </select>
+      <button id="sendFreeGageBtn" type="button" style="padding:7px 12px;border-radius:8px;cursor:pointer;">Envoyer</button>
+    </div>
+    <div id="gameCardBox" style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);font-size:13px;"></div>
+    <div id="coinFlipBox" style="display:none;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.08);flex-direction:column;gap:6px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <button type="button" data-call="PILE" class="coin-call-btn" style="padding:5px 10px;border-radius:8px;cursor:pointer;">Appeler PILE</button>
+        <button type="button" data-call="FACE" class="coin-call-btn" style="padding:5px 10px;border-radius:8px;cursor:pointer;">Appeler FACE</button>
+        <button type="button" id="flipCoinBtn" style="padding:5px 10px;border-radius:8px;cursor:pointer;">Lancer</button>
+      </div>
+      <div id="coinResultText" style="font-size:13px;">Choisis PILE ou FACE, puis clique sur Lancer.</div>
+    </div>
+    <div id="timer30Box" style="display:none;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.08);align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong id="timer30Display" style="font-size:15px;min-width:44px;">30s</strong>
+      <button type="button" id="timer30StartBtn" style="padding:5px 10px;border-radius:8px;cursor:pointer;">Démarrer</button>
+      <button type="button" id="timer30PauseBtn" style="padding:5px 10px;border-radius:8px;cursor:pointer;">Pause</button>
+      <button type="button" id="timer30ResetBtn" style="padding:5px 10px;border-radius:8px;cursor:pointer;">Reset</button>
+    </div>
+  `;
+
+  window.ADEUX_GAMES_UI = {
+    bar,
+    gameSelect: document.getElementById("gameSelect"),
+    modeSelect: document.getElementById("modeSelect"),
+    nextBtn: document.getElementById("nextGameItemBtn"),
+    cardBox: document.getElementById("gameCardBox"),
+    coinBox: document.getElementById("coinFlipBox"),
+    coinResult: document.getElementById("coinResultText"),
+    callBtns: [...document.querySelectorAll(".coin-call-btn")],
+    flipBtn: document.getElementById("flipCoinBtn"),
+    timerBox: document.getElementById("timer30Box"),
+    timerDisplay: document.getElementById("timer30Display"),
+    timerStartBtn: document.getElementById("timer30StartBtn"),
+    timerPauseBtn: document.getElementById("timer30PauseBtn"),
+    timerResetBtn: document.getElementById("timer30ResetBtn"),
+    gageInput: document.getElementById("freeGageInput"),
+    gageChannel: document.getElementById("freeGageChannel"),
+    sendBtn: document.getElementById("sendFreeGageBtn")
+  };
+})();
       
   </script>
 </body>
