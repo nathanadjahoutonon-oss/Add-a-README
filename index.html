@@ -593,7 +593,130 @@
     sendBtn: document.getElementById("sendFreeGageBtn")
   };
 })();
-      
+ (function initAdeuxGamesLogic() {
+  const games = window.ADEUX_GAMES_80;
+  const ui = window.ADEUX_GAMES_UI;
+  if (!games || !ui || window.__adeuxGamesLogicBound) return;
+  window.__adeuxGamesLogicBound = true;
+
+  const cursors = {};
+  let pickedCall = "PILE";
+  let remaining = 30;
+  let intervalId = null;
+
+  function stopTimer() {
+    if (intervalId !== null) {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+  }
+
+  function paintTimer() {
+    ui.timerDisplay.textContent = `${remaining}s`;
+  }
+
+  function resetTimer() {
+    stopTimer();
+    remaining = 30;
+    paintTimer();
+  }
+
+  function populateModes() {
+    const game = games[ui.gameSelect.value] || games.pile_ou_face;
+    ui.modeSelect.replaceChildren();
+    Object.entries(game.modes).forEach(([key, title]) => {
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = `${title} (20)`;
+      ui.modeSelect.appendChild(opt);
+    });
+  }
+
+  function renderCard(advance = false) {
+    const gKey = games[ui.gameSelect.value] ? ui.gameSelect.value : "pile_ou_face";
+    const game = games[gKey];
+    const mKey = game.byMode[ui.modeSelect.value] ? ui.modeSelect.value : Object.keys(game.byMode)[0];
+    ui.modeSelect.value = mKey;
+
+    const list = game.byMode[mKey];
+    const cursorKey = `${gKey}:${mKey}`;
+    if (typeof cursors[cursorKey] !== "number") cursors[cursorKey] = 0;
+    if (advance) cursors[cursorKey] = (cursors[cursorKey] + 1) % list.length;
+
+    const card = list[cursors[cursorKey]];
+    ui.cardBox.textContent = `[${game.label} • ${card.modeTitle} ${cursors[cursorKey] + 1}/20 • Total ${game.all.length}] ${card.text}`;
+    ui.coinBox.style.display = gKey === "pile_ou_face" ? "flex" : "none";
+    ui.timerBox.style.display = gKey === "defi_30s" ? "flex" : "none";
+
+    if (gKey !== "defi_30s") resetTimer();
+
+    if (typeof state === "object" && state) {
+      state.activeGame = gKey;
+      state.activeMode = mKey;
+      delete state.voteMode;
+    }
+  }
+
+  ui.callBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pickedCall = btn.dataset.call;
+      ui.callBtns.forEach((b) => {
+        b.style.outline = b.dataset.call === pickedCall ? "2px solid currentColor" : "none";
+      });
+      ui.coinResult.textContent = `Appel verrouillé : ${pickedCall}. Clique sur Lancer.`;
+    });
+  });
+
+  ui.flipBtn?.addEventListener("click", () => {
+    const outcome = Math.random() < 0.5 ? "PILE" : "FACE";
+    const won = outcome === pickedCall;
+    const list = games.pile_ou_face.byMode[ui.modeSelect.value] || games.pile_ou_face.all;
+    const card = list[Math.floor(Math.random() * list.length)];
+    ui.coinResult.textContent = `Tirage : ${outcome} (appel : ${pickedCall}) → ${won ? "GAGNÉ" : "RATÉ"} • ${card.modeTitle} : ${card.text}`;
+  });
+
+  ui.timerStartBtn?.addEventListener("click", () => {
+    if (intervalId !== null) return;
+    if (remaining <= 0) remaining = 30;
+    paintTimer();
+    intervalId = setInterval(() => {
+      remaining -= 1;
+      paintTimer();
+      if (remaining <= 0) {
+        stopTimer();
+        ui.timerDisplay.textContent = "0s — Temps écoulé";
+      }
+    }, 1000);
+  });
+
+  ui.timerPauseBtn?.addEventListener("click", stopTimer);
+  ui.timerResetBtn?.addEventListener("click", resetTimer);
+  ui.nextBtn?.addEventListener("click", () => renderCard(true));
+
+  ui.sendBtn?.addEventListener("click", async () => {
+    const text = (ui.gageInput?.value || "").trim();
+    if (!text) return;
+    if (ui.gageChannel.value === "whatsapp") {
+      window.open("https://wa.me/?text=" + encodeURIComponent("[À Deux - Gage] " + text), "_blank", "noopener");
+    }
+    if (typeof state === "object" && state) {
+      state.freeGage = { game: ui.gameSelect.value, mode: ui.modeSelect.value, text, channel: ui.gageChannel.value, updatedAt: Date.now() };
+      if (typeof syncPresence === "function") {
+        try { await syncPresence(); } catch (_) {}
+      }
+    }
+    ui.gageInput.value = "";
+  });
+
+  ui.gameSelect.addEventListener("change", () => { populateModes(); renderCard(false); });
+  ui.modeSelect.addEventListener("change", () => renderCard(false));
+
+  ui.callBtns[0]?.click();
+  populateModes();
+  resetTimer();
+  renderCard(false);
+})();
+    
   </script>
 </body>
 </html>
