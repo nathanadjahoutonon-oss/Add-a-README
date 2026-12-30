@@ -2,112 +2,423 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>À Deux</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>À Deux — Hub</title>
   <style>
-    :root { --bg:#0f1117; --card:#181b24; --txt:#f3f4f6; --muted:#9ca3af; --accent:#e11d48; --line:#2a2f3d; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px; background:var(--bg); color:var(--txt); }
-    .box { width:100%; max-width:440px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; }
-    h1 { margin:0 0 6px; font-size:24px; }
-    p.sub { margin:0 0 18px; color:var(--muted); font-size:14px; }
-    input, textarea, button { width:100%; border-radius:12px; border:1px solid var(--line); font-size:15px; padding:12px 14px; }
-    input, textarea { background:#11141c; color:var(--txt); margin-bottom:10px; }
-    button { background:var(--accent); color:#fff; border:none; font-weight:600; cursor:pointer; margin-top:6px; }
-    button.sec { background:#232836; border:1px solid var(--line); }
-    .row { display:flex; gap:8px; }
-    .row input { flex:1; text-transform:uppercase; }
-    .row button { width:auto; margin-top:0; margin-bottom:10px; padding:0 16px; }
-    .code { font-size:26px; letter-spacing:4px; font-weight:800; text-align:center; padding:12px; border-radius:12px; background:#11141c; border:1px dashed var(--line); margin:10px 0; }
-    .msg { padding:12px; border-radius:12px; background:#11141c; border:1px solid var(--line); margin:8px 0; }
-    .err { color:#fda4af; font-size:13px; margin-top:10px; min-height:18px; }
-    .hide { display:none; }
+    :root {
+      --bg1: #3b1528; --bg2: #140811; --card: rgba(44, 18, 33, 0.88);
+      --line: rgba(255, 182, 203, 0.28); --txt: #fff6fa; --muted: #d7b8c6;
+      --accent: #f472b6; --accent2: #fde68a; --glow: rgba(244, 114, 182, 0.34);
+    }
+    body[data-vibe="deep"] {
+      --bg1: #3b1528; --bg2: #140811; --card: rgba(44, 18, 33, 0.88);
+      --line: rgba(255, 182, 203, 0.28); --accent: #f472b6; --accent2: #fde68a;
+      --glow: rgba(244, 114, 182, 0.34);
+    }
+    body[data-vibe="taquin"] {
+      --bg1: #451c10; --bg2: #160906; --card: rgba(54, 24, 15, 0.88);
+      --line: rgba(253, 186, 116, 0.32); --accent: #fb923c; --accent2: #fef08a;
+      --glow: rgba(251, 146, 60, 0.36);
+    }
+    body[data-vibe="drole"] {
+      --bg1: #2a144e; --bg2: #0d071c; --card: rgba(38, 20, 68, 0.88);
+      --line: rgba(196, 181, 253, 0.32); --accent: #a78bfa; --accent2: #67e8f9;
+      --glow: rgba(167, 139, 250, 0.38);
+    }
+    body[data-vibe="hot"] {
+      --bg1: #4d0c20; --bg2: #150409; --card: rgba(60, 12, 27, 0.90);
+      --line: rgba(251, 113, 133, 0.35); --accent: #f43f5e; --accent2: #fdba74;
+      --glow: rgba(244, 63, 94, 0.44);
+    }
+    body[data-vibe="ultra_perverse"] {
+      --bg1: #2b0620; --bg2: #060208; --card: rgba(36, 8, 28, 0.94);
+      --line: rgba(232, 121, 249, 0.42); --accent: #e879f9; --accent2: #fb7185;
+      --glow: rgba(232, 121, 249, 0.48);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      color: var(--txt); padding: 16px;
+      background:
+        radial-gradient(circle at 14% 12%, var(--glow), transparent 46%),
+        radial-gradient(circle at 88% 18%, rgba(246, 196, 83, 0.16), transparent 44%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      transition: background 0.45s ease;
+    }
+    .wrap {
+      max-width: 580px; margin: 0 auto;
+      background: var(--card); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: 24px; padding: 18px;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.5), 0 0 38px var(--glow);
+    }
+    .header-art { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .art-frame {
+      width: 84px; height: 84px; flex: 0 0 84px; border-radius: 22px;
+      border: 1px solid var(--line);
+      background: radial-gradient(circle at 30% 25%, var(--glow), rgba(10,6,14,0.8));
+      display: grid; place-items: center;
+      animation: floatArt 3.2s ease-in-out infinite;
+    }
+    @keyframes floatArt {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.03); }
+    }
+    h1 {
+      margin: 0; font-size: 26px;
+      background: linear-gradient(90deg, #fff6fa, var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sub { color: var(--muted); font-size: 13px; margin: 3px 0 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    button, input, select, textarea {
+      width: 100%; border-radius: 14px; border: 1px solid var(--line);
+      background: rgba(14,8,16,0.75); color: var(--txt); padding: 11px 13px; font-size: 14px;
+    }
+    button {
+      cursor: pointer; font-weight: 700;
+      background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02));
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent2); }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #be185d);
+      border-color: transparent; box-shadow: 0 8px 24px var(--glow);
+    }
+    button.active {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 2px var(--accent2), 0 8px 22px var(--glow);
+      background: linear-gradient(135deg, var(--accent), rgba(20,10,24,0.9));
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .grid-5 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-5 button:last-child { grid-column: 1 / -1; }
+    .vibe-btn { display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 9px 11px; }
+    .vibe-mini { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; }
+    .box {
+      background: rgba(13,7,15,0.65); border: 1px solid var(--line);
+      border-radius: 18px; padding: 13px; margin: 10px 0; position: relative; overflow: hidden;
+    }
+    .box::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent2), var(--accent), transparent);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 999px; font-size: 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--line);
+    }
+    .code {
+      font-size: 26px; letter-spacing: 5px; text-align: center; font-weight: 900;
+      padding: 10px; color: var(--accent2); text-shadow: 0 0 18px var(--glow);
+    }
+    .prompt { font-size: 15px; line-height: 1.45; color: #fff; margin-bottom: 8px; }
+    .err { color: #fda4af; font-size: 13px; min-height: 18px; }
+    .traps button { width: auto; flex: 1; font-size: 12px; padding: 8px; }
   </style>
 </head>
-<body>
-  <div class="box">
-    <h1>À Deux</h1>
-    <p class="sub">Salon temps réel — réponse cachée jusqu'à révélation.</p>
-
-    <div id="lobby">
-      <input id="nameInput" placeholder="Ton prénom (ex. Nathan)" maxlength="24" />
-      <button id="createBtn" type="button">Créer un salon</button>
-      <div class="row" style="margin-top:12px;">
-        <input id="codeInput" placeholder="CODE SALON (EX. ABC123)" maxlength="8" />
-        <button id="joinBtn" type="button" class="sec">Rejoindre</button>
+<body data-vibe="deep">
+  <div class="wrap">
+    <div class="header-art">
+      <div class="art-frame" id="vibeArt"></div>
+      <div>
+        <h1>À Deux</h1>
+        <p class="sub">Scènes animées, tensions partagées &amp; révélation simultanée.</p>
       </div>
     </div>
-
-    <div id="room" class="hide">
-      <div>Code du salon :</div>
-      <div id="roomCode" class="code">------</div>
-      <button id="waBtn" type="button" class="sec">Partager sur WhatsApp</button>
-      <div id="players" class="sub" style="margin-top:10px;">En attente de Jules...</div>
-      <textarea id="answerInput" rows="3" placeholder="Écris ta réponse secrète..."></textarea>
-      <button id="sendBtn" type="button">Envoyer / Révéler</button>
-      <div id="feed"></div>
-      <button id="leaveBtn" type="button" class="sec">Quitter le salon</button>
+    <div id="lobbyView" class="box">
+      <div class="row">
+        <input id="playerName" placeholder="Ton prénom (ex. Nathan)" />
+        <input id="roomCodeInput" placeholder="Code salon (ex. F61J65)" />
+      </div>
+      <div class="row">
+        <button class="primary" id="createRoomBtn" type="button">Créer un salon</button>
+        <button id="joinRoomBtn" type="button">Rejoindre</button>
+      </div>
     </div>
-
-    <div id="err" class="err"></div>
+    <div id="roomView" style="display:none;">
+      <div class="box code" id="roomCodeDisplay">------</div>
+      <div class="row">
+        <button id="shareWaBtn" type="button">Partager sur WhatsApp</button>
+        <button id="resyncBtn" type="button">Resynchroniser</button>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <span class="badge" id="vibeResolvedBadge">Ambiance : Cœur profond</span>
+          <span class="badge" id="vibeVotesBadge">Toi: — | Autre: —</span>
+        </div>
+        <div class="grid-5" id="vibeButtons"></div>
+      </div>
+      <div class="box">
+        <label class="sub" for="gameSelect">Mécanique de jeu</label>
+        <select id="gameSelect"></select>
+      </div>
+      <div class="box">
+        <div class="prompt" id="promptText">En attente d'une manche...</div>
+        <div id="mechanicFields"></div>
+        <div class="row traps" id="trapBar"></div>
+        <div class="row">
+          <button class="primary" id="submitTurnBtn" type="button">Verrouiller / Révéler</button>
+          <button id="newTurnBtn" type="button">Nouvelle manche</button>
+        </div>
+        <div id="revealBox" class="box" style="display:none;"></div>
+      </div>
+      <div class="row">
+        <button id="leaveRoomBtn" type="button">Quitter le salon</button>
+      </div>
+    </div>
+    <div class="err" id="errBox"></div>
   </div>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://fxpnkcjsqghsjbiyvlgt.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_3Dr3yOr027A8wZUY6grIzg_hAq3J8ES";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const $ = (id) => document.getElementById(id);
-    let currentRoom = null, playerName = "", channel = null;
-
-    const showErr = (m) => { $("err").textContent = m || ""; };
-    const randCode = () => Math.random().toString(36).slice(2, 8).toUpperCase();
-
-    async function openRoom(code, isHost) {
-      playerName = ($("nameInput").value || "Joueur").trim();
-      currentRoom = code.toUpperCase();
-      if (isHost) {
-        const { error } = await sb.from("rooms").insert({ code: currentRoom, host_name: playerName });
-        if (error && !String(error.message || "").includes("duplicate")) { showErr(error.message); return; }
-      }
-      $("lobby").classList.add("hide");
-      $("room").classList.remove("hide");
-      $("roomCode").textContent = currentRoom;
-      showErr("");
-
-      if (channel) await sb.removeChannel(channel);
-      channel = sb.channel("room-" + currentRoom, { config: { broadcast: { self: true } } })
-        .on("broadcast", { event: "msg" }, ({ payload }) => {
-          const d = document.createElement("div");
-          d.className = "msg";
-          d.textContent = payload.who + " : " + payload.text;
-          $("feed").prepend(d);
-        })
-        .subscribe((status) => { if (status === "CHANNEL_ERROR") showErr("Connexion temps réel bloquée."); });
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    const SUPABASE_URL = 'https://fxpnkcjsqghsjbiyvlgt.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_3Dr3yOr027A8wZUY6grIzg_hAq3J8ES';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const VIBES = [
+      { id: 'deep', label: 'Cœur profond', emoji: '🫀', rank: 1 },
+      { id: 'taquin', label: 'Taquin', emoji: '👅', rank: 2 },
+      { id: 'drole', label: 'Drôle', emoji: '🪩', rank: 3 },
+      { id: 'hot', label: 'Hot', emoji: '🫦', rank: 4 },
+      { id: 'ultra_perverse', label: 'Super méga pervers', emoji: '⛓️', rank: 5 },
+    ];
+    const VIBE_MAP = Object.fromEntries(VIBES.map(v => [v.id, v]));
+        const MINI_SVG = {
+      deep: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.7-7-10.3C5 6.8 7.1 5 9.6 5c1.3 0 2 .6 2.4 1.3.4-.7 1.1-1.3 2.4-1.3C16.9 5 19 6.8 19 9.7 19 15.3 12 20 12 20Z" fill="#f472b6" stroke="#fde68a" stroke-width="1.5"/></svg>`,
+      taquin: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#fb923c" fill-opacity="0.35" stroke="#fef08a" stroke-width="1.5"/><path d="M8 10h3M14 10.5c.8-1 2.2-1 3 0M9 15c2 2 5 2 7 0" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+      drole: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#a78bfa" fill-opacity="0.35" stroke="#67e8f9" stroke-width="1.5"/><path d="M4 12h16M12 4v16" stroke="#fde047" stroke-width="1.2"/></svg>`,
+      hot: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3c2 3.5-1 5.5 0 8 1.5-1 3-2.5 3.5-4.5C18 9 19 12 17.5 16c-1 2.5-3.2 4-5.5 4-3.5 0-6-2.5-6-6 0-3.5 3-6.5 6-11Z" fill="#f43f5e" stroke="#fdba74" stroke-width="1.4"/></svg>`,
+      ultra_perverse: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="9" width="7" height="6" rx="3" transform="rotate(-20 4 9)" stroke="#e879f9" stroke-width="1.6"/><rect x="13" y="7" width="7" height="6" rx="3" transform="rotate(20 13 7)" stroke="#fb7185" stroke-width="1.6"/><path d="M10 14l4-4" stroke="#fde047" stroke-width="1.6"/></svg>`,
+    };
+    const SVG_ART = {
+      deep: `<svg width="68" height="68" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="32" fill="#f472b6" fill-opacity="0.18"/><path d="M36 57C20 46 14 35 14 25.5C14 18.8 19.2 14 25.4 14C29.9 14 33.5 16.4 36 20C38.5 16.4 42.1 14 46.6 14C52.8 14 58 18.8 58 25.5C58 35 52 46 36 57Z" fill="#9d174d" fill-opacity="0.7" stroke="#fde68a" stroke-width="2.4"/><path d="M27 32c3-5 6 7 9 2s6 7 9 2" stroke="#fff6fa" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="17" r="2.2" fill="#fde68a"/><circle cx="55" cy="19" r="2" fill="#fbcfe8"/></svg>`,
+      taquin: `<svg width="68" height="68" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="32" fill="#fb923c" fill-opacity="0.18"/><ellipse cx="36" cy="38" rx="21" ry="19" fill="#431407" fill-opacity="0.75" stroke="#fef08a" stroke-width="2.4"/><path d="M22 30L31 32M40 31C43 27 48 27 51 31" stroke="#fff7ed" stroke-width="2.7" stroke-linecap="round"/><path d="M25 45C33 50 43 49 49 42" stroke="#fb923c" stroke-width="2.7" stroke-linecap="round"/><path d="M40 48C40 54 46 56 48 51C49 48 46 46 44 47" fill="#fb7185"/><path d="M56 12L58.5 18L64 20.5L58.5 23L56 29L53.5 23L48 20.5L53.5 18L56 12Z" fill="#fef08a"/></svg>`,
+      drole: `<svg width="68" height="68" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="32" fill="#a78bfa" fill-opacity="0.2"/><circle cx="36" cy="36" r="18" fill="#2e1065" stroke="#67e8f9" stroke-width="2.3"/><path d="M18 36H54M36 18V54M23 23L49 49M49 23L23 49" stroke="#f5d0fe" stroke-width="1.3"/><circle cx="14" cy="18" r="3.2" fill="#fde047"/><circle cx="58" cy="24" r="2.8" fill="#fb7185"/></svg>`,
+      hot: `<svg width="68" height="68" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="32" fill="#f43f5e" fill-opacity="0.24"/><path d="M36 9C41 19 32 25 34 32C35 36 40 37 44 33C49 28 49 21 53 17C59 25 61 36 57 46C53 56 44 62 36 62C23 62 14 53 14 41C14 27 27 18 36 9Z" fill="#881337" fill-opacity="0.78" stroke="#fdba74" stroke-width="2.2"/><path d="M21 43C26 37 32 37 36 40C40 37 46 37 51 43C46 51 40 54 36 54C32 54 26 51 21 43Z" fill="#ff2e63" stroke="#ffe4e6" stroke-width="1.6"/></svg>`,
+      ultra_perverse: `<svg width="68" height="68" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="32" fill="#e879f9" fill-opacity="0.24"/><rect x="15" y="29" width="18" height="14" rx="7" transform="rotate(-24 15 29)" stroke="#f5d0fe" stroke-width="2.6" fill="#2e0738" fill-opacity="0.75"/><rect x="39" y="21" width="18" height="14" rx="7" transform="rotate(24 39 21)" stroke="#fb7185" stroke-width="2.6" fill="#3b071e" fill-opacity="0.75"/><path d="M31 39L41 33" stroke="#fde047" stroke-width="2.8" stroke-linecap="round"/><path d="M36 10L39 16L45 19L39 22L36 28L33 22L27 19L33 16L36 10Z" fill="#e879f9"/></svg>`,
+      mix: `<svg width="68" height="68" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="32" fill="#e879f9" fill-opacity="0.18"/><path d="M12 24H28L48 48H60" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/><path d="M12 48H28L48 24H60" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/><polygon points="36,24 41,36 36,48 31,36" fill="#fff6fa" stroke="#e879f9" stroke-width="1.8"/></svg>`,
+    };
+    const GAMES = [
+      { id: 'double_mirror', label: '🪞 Double Miroir (sans filtre)' },
+      { id: 'secret_auction', label: "🎯 L'Enchère Secrète" },
+      { id: 'tribunal', label: '⚖️ Le Tribunal du Désir' },
+      { id: 'chest_dilemma', label: '🗝️ Le Dilemme du Coffre' },
+      { id: 'chrono_ghost', label: '⏳ Le Chrono Fantôme' },
+      { id: 'whisper_mode', label: '🤫 Zéro Pudeur / Chuchoté' },
+      { id: 'red_thread', label: '🧵 Le Fil Rouge (journée)' },
+      { id: 'trap_cards', label: '🃏 Cartes Pièges (Contre)' },
+      { id: 'base_truth', label: '💬 Base — Vérité croisée' },
+      { id: 'base_dare', label: '🎲 Base — Gage calibré' },
+      { id: 'base_debate', label: '🔥 Base — Débat express' },
+      { id: 'base_memory', label: '📸 Base — Souvenir / Flash' },
+    ];
+    const GAME_IDS = new Set(GAMES.map(g => g.id));
+    const PROMPTS = {
+      deep: ['Ce que je n’ose pas toujours te dire quand tout va bien, c’est…', 'Le moment où je me suis senti le plus proche de toi…'],
+      taquin: ['Ton plus gros défaut adorable quand tu veux avoir raison…', 'Le pari que tu vas perdre au prochain appel…'],
+      drole: ['Si notre couple était une série absurde, le titre de l’épisode du jour serait…', 'La pire excuse que tu pourrais me sortir à 3h du matin…'],
+      hot: ['Le détail précis qui me fait basculer dès que je t’entends…', 'Ce qu’on fait dès les 2 premières minutes quand on se retrouve…'],
+      ultra_perverse: ['Sans aucun filtre : la consigne exacte que je te donne pour ce soir…', 'Le scénario interdit que tu veux qu’on valide ensemble…'],
+    };
+    const state = {
+      room: null, turn: null, role: 'host',
+      playerKey: localStorage.getItem('adeux_player_key') || crypto.randomUUID(),
+      submitting: false, channel: null, ultraConfirmed: false,
+    };
+    localStorage.setItem('adeux_player_key', state.playerKey);
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const setErr = msg => { $('errBox').textContent = msg || ''; };
+    const normVibe = v => VIBE_MAP[v] ? v : 'deep';
+    const normGame = g => GAME_IDS.has(g) ? g : 'double_mirror';
+    function resolveVibe(hostV, guestV) {
+      const a = normVibe(hostV), b = normVibe(guestV);
+      if (a === b) return { mode: 'locked', vibe: a, label: `${VIBE_MAP[a].emoji} ${VIBE_MAP[a].label}` };
+      const idx = state.turn?.round_number ? (state.turn.round_number % 2) : 0;
+      const picked = idx === 0 ? a : b;
+      return { mode: 'mix', vibe: picked, label: `⚡ Mix (${VIBE_MAP[a].emoji} / ${VIBE_MAP[b].emoji}) → ${VIBE_MAP[picked].label}` };
     }
-
-    $("createBtn").onclick = () => openRoom(randCode(), true);
-    $("joinBtn").onclick = () => {
-      const c = ($("codeInput").value || "").trim().toUpperCase();
-      if (!c) return showErr("Entre le code du salon.");
-      openRoom(c, false);
+    function applyTheme(vibe, isMix = false) {
+      const v = normVibe(vibe);
+      document.body.dataset.vibe = v;
+      $('vibeArt').innerHTML = isMix ? SVG_ART.mix : (SVG_ART[v] || SVG_ART.deep);
+    }
+        function renderSelectors() {
+      const mine = state.role === 'host' ? state.room?.vibe_host : state.room?.vibe_guest;
+      $('vibeButtons').innerHTML = VIBES.map(v => {
+        const active = mine === v.id ? 'active' : '';
+        return `<button type="button" class="vibe-btn ${active}" data-vibe="${v.id}"><span class="vibe-mini">${MINI_SVG[v.id]}</span><span>${v.emoji} ${esc(v.label)}</span></button>`;
+      }).join('');
+      $('gameSelect').innerHTML = GAMES.map(g => `<option value="${g.id}">${esc(g.label)}</option>`).join('');
+      if (state.room) $('gameSelect').value = normGame(state.room.game_type);
+    }
+    function renderMechanicFields() {
+      const g = normGame(state.room?.game_type);
+      const el = $('mechanicFields');
+      if (g === 'double_mirror') {
+        el.innerHTML = `<textarea id="ansMine" rows="2" placeholder="Ta réponse..."></textarea><input id="ansPred" placeholder="Ce que tu penses que l'autre va écrire..." style="margin-top:6px" />`;
+      } else if (g === 'secret_auction') {
+        el.innerHTML = `<input id="bidPts" type="number" min="0" max="100" placeholder="Mise secrète (0-100 pts)" /><textarea id="ansMine" rows="2" placeholder="Ta proposition / gage..." style="margin-top:6px"></textarea>`;
+      } else if (g === 'tribunal') {
+        el.innerHTML = `<select id="choiceABC"><option value="A">Scénario A</option><option value="B">Scénario B</option><option value="C">Scénario C</option></select><select id="predABC" style="margin-top:6px"><option value="A">Prédiction autre : A</option><option value="B">Prédiction autre : B</option><option value="C">Prédiction autre : C</option></select>`;
+      } else {
+        el.innerHTML = `<textarea id="ansMine" rows="3" placeholder="Écris ta réponse / ton coup..."></textarea>`;
+      }
+      const traps = state.room?.game_state?.traps?.[state.playerKey] ?? ['Renvoi', 'Inversion', 'Détail'];
+      $('trapBar').innerHTML = traps.map((t, i) => `<button type="button" data-trap="${i}">${esc(t)}</button>`).join('');
+    }
+    function renderRoom() {
+      const resolved = state.room ? resolveVibe(state.room.vibe_host, state.room.vibe_guest) : { mode: 'locked', vibe: 'deep', label: '🫀 Cœur profond' };
+      applyTheme(resolved.vibe, resolved.mode === 'mix');
+      if (!state.room) {
+        $('lobbyView').style.display = ''; $('roomView').style.display = 'none';
+        return;
+      }
+      $('lobbyView').style.display = 'none'; $('roomView').style.display = '';
+      $('roomCodeDisplay').textContent = state.room.code;
+      $('vibeResolvedBadge').textContent = `Ambiance : ${resolved.label}`;
+      const myV = VIBE_MAP[normVibe(state.role === 'host' ? state.room.vibe_host : state.room.vibe_guest)];
+      const otV = VIBE_MAP[normVibe(state.role === 'host' ? state.room.vibe_guest : state.room.vibe_host)];
+      $('vibeVotesBadge').textContent = `Toi: ${myV.emoji} | Autre: ${otV.emoji}`;
+      renderSelectors(); renderMechanicFields();
+      const list = PROMPTS[resolved.vibe] || PROMPTS.deep;
+      const idx = (state.turn?.round_number || 1) % list.length;
+      $('promptText').textContent = state.turn?.prompt || list[idx];
+      const answers = state.turn?.payload?.answers || {};
+      const keys = Object.keys(answers);
+      if (state.turn?.revealed || keys.length >= 2) {
+        $('revealBox').style.display = '';
+        $('revealBox').innerHTML = keys.map(k => `<div class="sub"><strong>${k === state.playerKey ? 'Toi' : 'Autre'} :</strong> ${esc(JSON.stringify(answers[k]))}</div>`).join('');
+      } else {
+        $('revealBox').style.display = 'none';
+      }
+    }
+    async function resync() {
+      if (!state.room?.code) return;
+      try {
+        const { data: room, error: rErr } = await supabase.from('rooms').select('*').eq('code', state.room.code).single();
+        if (rErr) throw rErr;
+        state.room = room;
+        const { data: turns } = await supabase.from('turns').select('*').eq('room_code', room.code).order('round_number', { ascending: false }).limit(1);
+        state.turn = turns?.[0] || null;
+        renderRoom(); setErr('');
+      } catch (e) { setErr(e.message || 'Erreur de synchro.'); }
+    }
+    function subscribeRoom(code) {
+      if (state.channel) supabase.removeChannel(state.channel);
+      state.channel = supabase.channel(`room-${code}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `code=eq.${code}` }, () => resync())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'turns', filter: `room_code=eq.${code}` }, () => resync())
+        .subscribe(status => { if (status === 'SUBSCRIBED') resync(); });
+    }
+    function genCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    }
+    $('createRoomBtn').onclick = async () => {
+      if (state.submitting) return; state.submitting = true;
+      try {
+        const hostName = ($('playerName').value || 'Hôte').trim();
+        const code = genCode();
+        const { data, error } = await supabase.from('rooms').insert({
+          code, host_name: hostName, vibe: 'deep', vibe_host: 'deep', vibe_guest: 'deep', game_type: 'double_mirror', game_state: {}
+        }).select().single();
+        if (error) throw error;
+        state.role = 'host'; state.room = data;
+        localStorage.setItem('adeux_room_code', code);
+        await ensureTurn(); subscribeRoom(code); renderRoom();
+      } catch (e) { setErr(e.message); } finally { state.submitting = false; }
     };
-    $("sendBtn").onclick = async () => {
-      const txt = ($("answerInput").value || "").trim();
-      if (!txt || !channel) return;
-      await channel.send({ type: "broadcast", event: "msg", payload: { who: playerName, text: txt } });
-      $("answerInput").value = "";
+    $('joinRoomBtn').onclick = async () => {
+      if (state.submitting) return; state.submitting = true;
+      try {
+        const code = ($('roomCodeInput').value || '').trim().toUpperCase();
+        const { data, error } = await supabase.from('rooms').select('*').eq('code', code).single();
+        if (error) throw error;
+        state.role = 'guest'; state.room = data;
+        localStorage.setItem('adeux_room_code', code);
+        await ensureTurn(); subscribeRoom(code); renderRoom();
+      } catch (e) { setErr(e.message); } finally { state.submitting = false; }
     };
-    $("waBtn").onclick = () => {
-      const link = location.origin + location.pathname;
-      const msg = encodeURIComponent(`Rejoins mon salon À Deux : ${link} — Code : ${currentRoom}`);
-      window.open(`https://wa.me/?text=${msg}`, "_blank");
+    async function ensureTurn() {
+      if (!state.room) return;
+      const { data: turns } = await supabase.from('turns').select('*').eq('room_code', state.room.code).order('round_number', { ascending: false }).limit(1);
+      if (turns?.[0]) { state.turn = turns[0]; return; }
+      const resolved = resolveVibe(state.room.vibe_host, state.room.vibe_guest);
+      const list = PROMPTS[resolved.vibe] || PROMPTS.deep;
+      const { data } = await supabase.from('turns').insert({
+        room_code: state.room.code, round_number: 1, game_type: normGame(state.room.game_type),
+        prompt: list[0], payload: { answers: {} }, revealed: false
+      }).select().single();
+      state.turn = data;
+    }
+    $('vibeButtons').onclick = async (e) => {
+      const btn = e.target.closest('button[data-vibe]');
+      if (!btn || !state.room) return;
+      const chosen = normVibe(btn.dataset.vibe);
+      if (chosen === 'ultra_perverse' && !state.ultraConfirmed) {
+        if (!confirm('Activer « Super méga pervers » ? Confirme pour valider.')) return;
+        state.ultraConfirmed = true;
+      }
+      const patch = state.role === 'host' ? { vibe_host: chosen } : { vibe_guest: chosen };
+      patch.vibe = resolveVibe(patch.vibe_host ?? state.room.vibe_host, patch.vibe_guest ?? state.room.vibe_guest).vibe;
+      const { data, error } = await supabase.from('rooms').update(patch).eq('code', state.room.code).select().single();
+      if (error) return setErr(error.message);
+      state.room = data; renderRoom();
     };
-    $("leaveBtn").onclick = async () => {
-      if (channel) await sb.removeChannel(channel);
-      $("room").classList.add("hide");
-      $("lobby").classList.remove("hide");
+    $('gameSelect').onchange = async () => {
+      if (!state.room) return;
+      const game_type = normGame($('gameSelect').value);
+      const { data, error } = await supabase.from('rooms').update({ game_type }).eq('code', state.room.code).select().single();
+      if (error) return setErr(error.message);
+      state.room = data; renderMechanicFields();
     };
+    $('submitTurnBtn').onclick = async () => {
+      if (state.submitting || !state.room || !state.turn) return;
+      state.submitting = true; $('submitTurnBtn').disabled = true;
+      try {
+        const g = normGame(state.room.game_type);
+        let entry = { text: $('ansMine')?.value || '' };
+        if (g === 'double_mirror') entry.prediction = $('ansPred')?.value || '';
+        if (g === 'secret_auction') entry.bid = Number($('bidPts')?.value || 0);
+        if (g === 'tribunal') entry = { choice: $('choiceABC')?.value, prediction: $('predABC')?.value };
+        const { data: latest } = await supabase.from('turns').select('*').eq('id', state.turn.id).single();
+        const payload = latest?.payload || { answers: {} };
+        payload.answers = payload.answers || {};
+        payload.answers[state.playerKey] = entry;
+        const revealed = Object.keys(payload.answers).length >= 2;
+        const { data, error } = await supabase.from('turns').update({ payload, revealed }).eq('id', state.turn.id).select().single();
+        if (error) throw error;
+        state.turn = data; renderRoom();
+      } catch (e) { setErr(e.message); } finally { state.submitting = false; $('submitTurnBtn').disabled = false; }
+    };
+    $('newTurnBtn').onclick = async () => {
+      if (!state.room) return;
+      const nextRound = (state.turn?.round_number || 0) + 1;
+      const resolved = resolveVibe(state.room.vibe_host, state.room.vibe_guest);
+      const list = PROMPTS[resolved.vibe] || PROMPTS.deep;
+      const { data, error } = await supabase.from('turns').insert({
+        room_code: state.room.code, round_number: nextRound, game_type: normGame(state.room.game_type),
+        prompt: list[nextRound % list.length], payload: { answers: {} }, revealed: false
+      }).select().single();
+      if (error) return setErr(error.message);
+      state.turn = data; renderRoom();
+    };
+    $('shareWaBtn').onclick = () => {
+      if (!state.room) return;
+      const txt = encodeURIComponent(`Rejoins mon salon À Deux — Code : ${state.room.code} — ${location.href}`);
+      window.open(`https://wa.me/?text=${txt}`, '_blank');
+    };
+    $('resyncBtn').onclick = resync;
+    $('leaveRoomBtn').onclick = () => {
+      if (state.channel) supabase.removeChannel(state.channel);
+      state.room = null; state.turn = null;
+      localStorage.removeItem('adeux_room_code'); renderRoom();
+    };
+    applyTheme('deep');
+    const savedCode = localStorage.getItem('adeux_room_code');
+    if (savedCode) {
+      const { data } = await supabase.from('rooms').select('*').eq('code', savedCode).maybeSingle();
+      if (data) { state.room = data; await ensureTurn(); subscribeRoom(savedCode); renderRoom(); }
+    }
   </script>
 </body>
 </html>
