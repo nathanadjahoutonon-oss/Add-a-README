@@ -422,13 +422,13 @@
   </script>
 </body>
 </html>
-<!-- À Deux 1/4 : CSS -->
+<!-- À Deux 1/7 : CSS -->
 <style>
   #ad-universe-banner {
     position: relative;
     overflow: hidden;
     border-radius: 18px;
-    min-height: 164px;
+    min-height: 168px;
     margin: 14px 0;
     border: 1px solid rgba(255, 255, 255, 0.14);
     transition: background 0.45s ease, border-color 0.45s ease;
@@ -453,11 +453,11 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    background: linear-gradient(90deg, rgba(8, 6, 14, 0.88) 0%, rgba(8, 6, 14, 0.5) 68%, rgba(8, 6, 14, 0.22) 100%);
+    background: linear-gradient(90deg, rgba(8, 6, 14, 0.9) 0%, rgba(8, 6, 14, 0.55) 68%, rgba(8, 6, 14, 0.25) 100%);
   }
   .ad-universe-title { font-weight: 700; font-size: 1rem; }
-  .ad-rule-box { font-size: 0.9rem; line-height: 1.35; }
-  .ad-prompt-preview { font-size: 0.86rem; line-height: 1.35; color: #ffe6ee; }
+  .ad-rule-box, .ad-prompt-preview { font-size: 0.88rem; line-height: 1.38; }
+  .ad-prompt-preview { color: #ffe6ee; }
   .ad-trap-status { font-size: 0.82rem; color: #ffd166; }
   .ad-cycle-strip { font-size: 0.76rem; opacity: 0.85; }
 
@@ -466,7 +466,7 @@
   .ad-anim-float { animation: adFloat 4.2s ease-in-out infinite; transform-origin: center; }
   .ad-anim-pulse { animation: adPulse 2.4s ease-in-out infinite; }
 </style>
-<!-- À Deux 2/4 : HTML -->
+<!-- À Deux 2/7 : HTML -->
 <div id="ad-universe-banner" data-mood="deep">
   <div id="ad-universe-svg" aria-hidden="true"></div>
   <div class="ad-universe-overlay">
@@ -477,152 +477,374 @@
     <div class="ad-cycle-strip">1. Ambiance → 2. Verrouillage secret → 3. Révélation à deux</div>
   </div>
 </div>
-<!-- À Deux 3/4 : Données JS -->
+<!-- À Deux 3/7 : Modes & Scènes -->
 <script>
-window.AD_DATA = {
-  games: {
-    double_miroir: { label: "Double Miroir (sans filtre)", rule: "Écris ta vraie réponse + ce que tu penses que l'autre va écrire." },
-    listen_no_judge: { label: "On écoute, on ne juge pas", rule: "Balance un aveu ou une pensée intrusive ; zéro morale ni sarcasme." },
-    blind_bloomy: { label: "Réponse aveugle (style Bloomy)", rule: "Réponds au thème sans voir l'angle de l'autre ; tout tombe ensemble." },
-    rage_bait: { label: "Rage-bait contrôlé", rule: "Une pique volontairement irritante mais drôle ; réponse en vanne uniquement." },
-    cadavre_exquis: { label: "Cadavre exquis", rule: "Chacun écrit un bout de scène à l'aveugle ; on lit l'assemblage final." },
-    double_sens: { label: "Double-sens / Faux contexte", rule: "Phrase courte à double lecture ; inventez le contexte le plus drôle ou hot." },
-    proces_mauvaise_foi: { label: "Procès en mauvaise foi", rule: "Accusation absurde contre l'autre + défense pleine d'aplomb." },
-    vrai_mytho_tabou: { label: "Vrai / Mytho / Tabou", rule: "Glisse une info vraie et un bluff ; l'autre devine ce qui est réel." },
-    roulette_gage: { label: "Roulette du Gage", rule: "Tape une consigne cachée ; révélation puis tirage (veto mutuel possible)." },
-    trap_cards: { label: "Cartes Pièges (Contre)", rule: "Joue ta réponse et active Renvoi, Inversion ou Détail avant de verrouiller." }
+window.AD_GAMES = [
+  { key: "double_miroir", label: "Double Miroir (sans filtre)", rule: "Écris ta vraie réponse + ce que tu penses que l'autre va écrire." },
+  { key: "listen_no_judge", label: "On écoute, on ne juge pas", rule: "Balance un aveu ou une pensée intrusive ; zéro morale ni sarcasme." },
+  { key: "blind_bloomy", label: "Réponse aveugle (style Bloomy)", rule: "Réponds au thème sans voir l'angle de l'autre ; tout tombe ensemble." },
+  { key: "rage_bait", label: "Rage-bait contrôlé", rule: "Une pique volontairement irritante mais drôle ; réponse en vanne uniquement." },
+  { key: "cadavre_exquis", label: "Cadavre exquis", rule: "Chacun écrit un bout de scène à l'aveugle ; on lit l'assemblage final." },
+  { key: "double_sens", label: "Double-sens / Faux contexte", rule: "Phrase courte à double lecture ; inventez le contexte le plus drôle ou hot." },
+  { key: "proces_mauvaise_foi", label: "Procès en mauvaise foi", rule: "Accusation absurde contre l'autre + défense pleine d'aplomb." },
+  { key: "vrai_mytho_tabou", label: "Vrai / Mytho / Tabou", rule: "Glisse une info vraie et un bluff ; l'autre devine ce qui est réel." },
+  { key: "roulette_gage", label: "Roulette du Gage", rule: "Tape une consigne cachée ; révélation puis tirage (veto mutuel possible)." },
+  { key: "trap_cards", label: "Cartes Pièges (Contre)", rule: "Joue ta réponse et active Renvoi, Inversion ou Détail avant de verrouiller." }
+];
+
+window.AD_SCENES = {
+  deep: { label: "Cœur profond", hint: "Sincérité et nuances", svg: `<svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><circle class="ad-anim-pulse" cx="310" cy="75" r="52" fill="#b784ff" opacity="0.28"/><circle cx="310" cy="62" r="18" fill="#f5efff" opacity="0.45"/></svg>` },
+  tease: { label: "Taquin", hint: "Jeu et provocation légère", svg: `<svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><path class="ad-anim-float" d="M235 120 C275 35, 345 35, 385 120" fill="none" stroke="#ff85b3" stroke-width="6" opacity="0.5"/></svg>` },
+  funny: { label: "Drôle", hint: "Absurde et second degré", svg: `<svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><polygon class="ad-anim-float" points="310,22 368,125 252,125" fill="#4deeea" opacity="0.32"/><circle class="ad-anim-pulse" cx="270" cy="52" r="14" fill="#ffe66d" opacity="0.55"/></svg>` },
+  hot: { label: "Hot", hint: "Tension assumée", svg: `<svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><path class="ad-anim-float" d="M310 18 C365 65, 375 118, 310 148 C245 118, 255 65, 310 18 Z" fill="#ff2e4c" opacity="0.46"/></svg>` },
+  extreme: { label: "Super méga pervers", hint: "Sans filtre, limite claire", svg: `<svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><line x1="210" y1="0" x2="400" y2="160" stroke="#ff1e56" stroke-width="6" opacity="0.65"/><line x1="400" y1="0" x2="210" y2="160" stroke="#ff1e56" stroke-width="6" opacity="0.65"/></svg>` }
+};
+    </script>
+<!-- À Deux 4/7 : Banque de base (100 questions) -->
+<script>
+window.AD_PROMPTS_BASE = {
+  double_miroir: [
+    "Ta vraie réponse + ce que tu penses que l'autre va écrire sur votre plus gros défaut commun.",
+    "Quelle réaction de l'autre tu anticipes à 100 % avant même de lire son message ?",
+    "En un mot : ce que tu veux vraiment entendre ce soir, et ce que l'autre va dire.",
+    "Qu'est-ce que l'autre va répondre si on demande : « qui est le plus têtu ? »",
+    "Quelle phrase l'autre dirait pour se défendre s'il était en retard de 45 minutes ?",
+    "Quel souvenir l'autre va citer en premier comme votre meilleur moment ?",
+    "À ton avis, quel est le principal point faible de l'autre dans une dispute ?",
+    "Quelle habitude de l'autre tu connais mieux que lui-même ?",
+    "Si l'autre devait te décrire en un seul adjectif cruel mais drôle, ce serait lequel ?",
+    "Quel compliment l'autre n'oserait jamais te faire en face ?"
+  ],
+  listen_no_judge: [
+    "Quel aveu tu gardes en tête quand tu as besoin d'être rassuré sans le demander ?",
+    "Quelle pensée intrusive t'arrive le plus souvent à distance ?",
+    "Quel truc tu n'as jamais osé dire par peur de passer pour trop sensible ?",
+    "À quel moment t'es-tu senti seul alors que l'autre était juste là ou en ligne ?",
+    "Quelle jalousie idiote as-tu déjà ressentie sans vouloir l'avouer ?",
+    "Quel complexe te fait douter de la façon dont l'autre te regarde ?",
+    "Quelle erreur passée te met encore mal à l'aise quand tu y repenses ?",
+    "De quoi as-tu vraiment besoin quand tu dis « ça va, t'inquiète » ?",
+    "Quelle peur de l'avenir tu préfères garder pour toi ?",
+    "Quel reproche tu te fais à toi-même dans votre relation ?"
+  ],
+  blind_bloomy: [
+    "Décris votre prochain rendez-vous en 3 détails sans te concerter avec l'autre.",
+    "Quelle chanson résume votre dynamique actuelle en ce moment ?",
+    "Quel surnom absurde collerait le mieux à votre duo cette semaine ?",
+    "Si votre relation était un plat, elle aurait quel goût aujourd'hui ?",
+    "Quel lieu totalement random serait votre meilleur plan improvisé ?",
+    "Quelle couleur correspond à l'énergie entre vous en ce moment ?",
+    "Quel film ou série décrit le mieux votre façon de communiquer ?",
+    "Quelle phrase de 3 mots l'autre écrirait sur un mur pour toi ?",
+    "Quel objet du quotidien représente le mieux votre duo ?",
+    "Quel serait le titre de votre prochain chapitre ?"
+  ],
+  rage_bait: [
+    "Balance une pique volontairement irritante sur les habitudes de l'autre (réponse en vanne only).",
+    "Quel défaut mineur de l'autre mériterait une amende immédiate ?",
+    "Quelle phrase cliché te ferait lever les yeux au ciel si l'autre la sortait sérieusement ?",
+    "Quel tic de langage de l'autre devrait être interdit par la loi ?",
+    "Si l'autre était un tutoriel YouTube, pourquoi tout le monde mettrait un pouce rouge ?",
+    "Quelle mauvaise foi légendaire l'autre a déjà sortie sans cligner des yeux ?",
+    "Quel retard ou oubli de l'autre mérite un carton rouge ?",
+    "Quelle opinion impopulaire de l'autre te fait perdre 10 points de patience ?",
+    "Quel « je te l'avais dit » tu rêves de placer cette semaine ?",
+    "Quelle manie de l'autre te donne envie de faire semblant de capter mal ?"
+  ],
+  cadavre_exquis: [
+    "Écris la première phrase d'une scène improbable à deux, sans savoir la suite.",
+    "Ajoute le rebondissement le plus inattendu pour la suite de l'histoire.",
+    "Écris la chute finale en une ligne.",
+    "Démarre une histoire qui commence par : « On avait juré de ne plus jamais... »",
+    "Ajoute un personnage secondaire qui ruine complètement le plan.",
+    "Impose un lieu absurde pour la suite immédiate de la scène.",
+    "Glisse un secret qui change tout ce qu'on croyait savoir.",
+    "Écris le dialogue le plus dramatique pour une situation banale.",
+    "Fais intervenir un imprévu météo ou technique au pire moment.",
+    "Conclus la scène avec une promesse impossible à tenir."
+  ],
+  double_sens: [
+    "Invente une phrase courte à double lecture : donne le sens innocent puis le sens hot.",
+    "Quel message banal de tous les jours devient louche sorti de son contexte ?",
+    "Quel titre de film ferait un parfait faux contexte entre vous ?",
+    "Transforme « je vais te montrer comment on fait » en double-sens.",
+    "Quelle expression de cuisine sonne beaucoup trop suggestive à l'oral ?",
+    "Invente un faux sous-titre pour une photo normale de toi.",
+    "Quelle phrase de prof ou de patron ferait un excellent sous-entendu ?",
+    "Donne un double sens à : « tu peux venir cinq minutes, c'est rapide ».",
+    "Quelle excuse de retard devient un scénario complet hors contexte ?",
+    "Écris une phrase courte qui passe en mode innocent ou en mode provocation selon l'intonation."
+  ],
+  proces_mauvaise_foi: [
+    "Accuse l'autre d'un crime totalement absurde avec un air ultra sérieux.",
+    "Plaidez non coupable avec l'excuse la moins crédible possible.",
+    "Quelle pièce à conviction tu déposes au tribunal de votre couple ?",
+    "Quel témoin imaginaire vient charger l'autre à la barre ?",
+    "Quelle peine symbolique réclames-tu contre l'accusé ?",
+    "Invoque un vice de procédure pour annuler tous les reproches de l'autre.",
+    "Accuse l'autre de vol de couverture avec circonstances aggravantes.",
+    "Quelle contre-attaque de mauvaise foi tu sors quand on te montre des preuves ?",
+    "Quel appel à la clémence totalement théâtral tu joues ?",
+    "Rends le verdict final en une phrase dramatique."
+  ],
+  vrai_mytho_tabou: [
+    "Donne 1 info vraie, 1 bluff et 1 sujet limite : l'autre doit trier.",
+    "Quel souvenir semble faux mais est arrivé pour de vrai ?",
+    "Quel mensonge pieux as-tu déjà sorti pour éviter un conflit ?",
+    "Invente une anecdote ultra crédible sur ton passé que l'autre va croire (ou pas).",
+    "Quel secret de famille ou d'enfance te paraît presque irréel ?",
+    "As-tu déjà fait semblant de comprendre une référence ? Vrai ou mytho ?",
+    "Quel talent inutile mais réel possèdes-tu ?",
+    "Quel pari fou as-tu déjà tenu ? Donne deux versions fausses et une vraie.",
+    "Quelle règle tu as déjà contournée sans te faire pincer ?",
+    "Quel tabou tu aimerais tester sans dire si c'est un bluff ou une envie."
+  ],
+  roulette_gage: [
+    "Écris un gage court (vocal, photo neutre ou défi) : veto mutuel autorisé.",
+    "Quel gage tu assumes de faire si tu perds le prochain pari ?",
+    "Donne un défi de 30 secondes à tenir au prochain appel.",
+    "Impose un message vocal à envoyer avec une voix ou un ton précis.",
+    "Choisis un gage « zéro gêne mais marrant » pour détendre l'atmosphère.",
+    "Propose un gage de compliment sincère à tenir pendant 24 heures.",
+    "Quel gage tu refuses catégoriquement même sous la menace ?",
+    "Donne un défi photo (cadre, objet, angle) sans montrer ce qu'il ne faut pas.",
+    "Quel gage ferait rire l'autre pendant au moins dix secondes ?",
+    "Fixe un gage bonus si l'un de vous répond à côté de la plaque."
+  ],
+  trap_cards: [
+    "Pose une question piège et active Renvoi, Inversion ou Détail avant de verrouiller.",
+    "Quel contre tu gardes en réserve si l'autre esquive la question ?",
+    "Quel détail précis tu refuses de laisser passer sur cette manche ?",
+    "Force l'autre à choisir entre deux options où aucune n'est confortable.",
+    "Utilise un piège pour obliger l'autre à donner un exemple concret.",
+    "Quel retournement de situation tu prépares si l'autre te renvoie la balle ?",
+    "Piège l'autre sur une contradiction de ses propres réponses passées.",
+    "Pose une question fermée puis exige une justification en trois mots.",
+    "Quel piège tu gardes pour la toute dernière manche ?",
+    "Comment comptes-tu contrer si l'autre active Inversion au pire moment ?"
+  ]
+};
+</script>
+<!-- À Deux 5/7 : Extension & Critères -->
+<script>
+window.AD_EXTRAS = {
+  angles: {
+    deep: ["à cœur ouvert", "sans te protéger", "en version honnête", "en une phrase vraie"],
+    tease: ["avec un sourire en coin", "en mode provoc légère", "sans cligner des yeux", "en cherchant la limite"],
+    funny: ["version absurde", "en mode tribunal", "avec zéro crédibilité", "en scénario catastrophe"],
+    hot: ["à voix basse", "en tension directe", "sans détour", "en mode compte à rebours"],
+    extreme: ["sans filtre assumé", "avec cadre clair", "en mode défi sec", "en version limite brisée"]
   },
-  prompts: {
-    deep: [
-      "Quel moment précis t'a fait te dire : « OK, là je tiens vraiment à cette personne » ?",
-      "Quelle peur tu caches quand on s'éloigne deux jours sans appel ?"
+  constraints: [
+    "Réponse en 10 mots max.",
+    "Interdit de dire « ça dépend ».",
+    "Donne un exemple concret, pas une généralité.",
+    "Ajoute un détail de lieu ou d'heure.",
+    "Fais comme si on avait 15 secondes avant la coupure."
+  ],
+  extraByMode: {
+    double_miroir: [
+      "Si on relisait vos 5 derniers messages, quelle phrase trahirait ton humeur du moment ?",
+      "Quel compliment l'autre n'oserait jamais te faire en face, et lequel tu attends vraiment ?"
     ],
-    tease: [
-      "Quel détail de ma façon de parler te fait lever les yeux au ciel mais te fait sourire ?",
-      "Si je te disais « tu as 10 secondes pour me convaincre », tu dirais quoi ?"
+    listen_no_judge: [
+      "Quel sujet te met mal à l'aise même quand tout va bien entre vous ?",
+      "Quelle phrase de l'autre t'a déjà marqué plus longtemps que prévu ?"
     ],
-    funny: [
-      "Quel message vocal tu m'enverrais si on avait raté le dernier bus à 3h du matin ?",
-      "Quel crime absurde tu me reprocherais au tribunal (« vol de couverture » interdit ?)."
+    blind_bloomy: [
+      "Si vous deviez ouvrir un café ensemble demain, quel serait son nom et sa spécialité ?",
+      "Quelle météo correspond le mieux à votre semaine ?"
     ],
-    hot: [
-      "Quelle zone tu touches en premier quand on n'a que 30 secondes ensemble ?",
-      "Quelle phrase tu me souffles à l'oreille pour me faire perdre mes moyens ?"
+    rage_bait: [
+      "Quel détail de la façon d'écrire de l'autre mérite un avertissement ?",
+      "Si l'autre était un bug d'application, quel serait le message d'erreur ?"
     ],
-    extreme: [
-      "Donne un ordre précis, court et assumé pour notre prochaine rencontre — sans détour.",
-      "Quel tabou entre nous tu veux faire sauter en premier, et comment ?"
+    cadavre_exquis: [
+      "Ouvre la scène avec un objet trouvé par terre à minuit.",
+      "Ajoute un coup de téléphone qui change tout le plan."
+    ],
+    double_sens: [
+      "Détourne « j'ai juste besoin d'un peu d'aide » en version ambiguë.",
+      "Invente une fausse légende de photo qui fait douter tout le monde."
+    ],
+    proces_mauvaise_foi: [
+      "Accuse l'autre de négligence émotionnelle sur le choix du dîner.",
+      "Demande la relaxe immédiate pour motif de fatigue extrême."
+    ],
+    vrai_mytho_tabou: [
+      "Donne 2 affirmations sur ton passé : une vraie, une fausse, zéro indice.",
+      "Quel détail de ta routine semble inventé mais existe vraiment ?"
+    ],
+    roulette_gage: [
+      "Impose un vocal de 5 secondes avec une émotion imposée.",
+      "Défi : envoyer le dernier mème enregistré dans ta galerie (avec veto possible)."
+    ],
+    trap_cards: [
+      "Pose une question fermée et impose un contre-exemple si l'autre répond oui/non.",
+      "Garde un piège prêt pour forcer l'autre à assumer son premier réflexe."
     ]
-  },
-  scenes: {
-    deep: `<svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><circle class="ad-anim-pulse" cx="310" cy="75" r="52" fill="#b784ff" opacity="0.25"/><path class="ad-anim-float" d="M265 135 Q310 45 355 135 Z" fill="#e9d8ff" opacity="0.22"/><circle cx="310" cy="62" r="18" fill="#f5efff" opacity="0.45"/></svg>`,
-    tease: `<svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><path class="ad-anim-float" d="M235 120 C275 35, 345 35, 385 120" fill="none" stroke="#ff85b3" stroke-width="6" opacity="0.45"/><circle class="ad-anim-pulse" cx="310" cy="72" r="26" fill="#ff4d8d" opacity="0.3"/></svg>`,
-    funny: `<svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><polygon class="ad-anim-float" points="310,22 368,125 252,125" fill="#4deeea" opacity="0.28"/><circle class="ad-anim-pulse" cx="270" cy="52" r="14" fill="#ffe66d" opacity="0.5"/></svg>`,
-    hot: `<svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><path class="ad-anim-float" d="M310 18 C365 65, 375 118, 310 148 C245 118, 255 65, 310 18 Z" fill="#ff2e4c" opacity="0.42"/><circle class="ad-anim-pulse" cx="310" cy="95" r="24" fill="#ff9a76" opacity="0.35"/></svg>`,
-    extreme: `<svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><line x1="210" y1="0" x2="400" y2="160" stroke="#ff1e56" stroke-width="6" opacity="0.65"/><line x1="400" y1="0" x2="210" y2="160" stroke="#ff1e56" stroke-width="6" opacity="0.65"/><circle class="ad-anim-pulse" cx="305" cy="80" r="64" fill="none" stroke="#ff4d79" stroke-width="3.5" stroke-dasharray="10 8"/></svg>`
   }
 };
 </script>
-<!-- À Deux 4/4 corrigé : branchement direct sur ton index.html -->
+<!-- À Deux 6/7 : Moteur de tirage -->
 <script>
 (function () {
-  const data = window.AD_DATA;
-  const banner = document.getElementById("ad-universe-banner");
-  if (!data || !banner) return;
+  const STORAGE_KEY = "ad_seen_rich_v2";
 
-  let activeTrap = null;
-  let promptIndex = 0;
+  function detectMoodKey() {
+    const v = (document.body.dataset.vibe || "").toLowerCase();
+    if (v === "taquin") return "tease";
+    if (v === "drole") return "funny";
+    if (v === "hot") return "hot";
+    if (v === "ultra_perverse") return "extreme";
+    const t = (document.body.innerText || "").toLowerCase();
+    if (t.includes("pervers")) return "extreme";
+    if (t.includes("hot")) return "hot";
+    if (t.includes("drôle") || t.includes("drole")) return "funny";
+    if (t.includes("taquin")) return "tease";
+    return "deep";
+  }
 
-  const VIBE_TO_MOOD = {
-    deep: "deep",
-    taquin: "tease",
-    drole: "funny",
-    hot: "hot",
-    ultra_perverse: "extreme"
+  function buildPrompt(modeKey) {
+    const base = (window.AD_PROMPTS_BASE && window.AD_PROMPTS_BASE[modeKey]) || [];
+    const ext = (window.AD_EXTRAS && window.AD_EXTRAS.extraByMode && window.AD_EXTRAS.extraByMode[modeKey]) || [];
+    const pool = [...base, ...ext];
+    if (!pool.length) return "Pose une question directe à l'autre et comparez vos réponses.";
+
+    const mood = detectMoodKey();
+    const angles = (window.AD_EXTRAS && window.AD_EXTRAS.angles && window.AD_EXTRAS.angles[mood]) || [];
+    const constraints = (window.AD_EXTRAS && window.AD_EXTRAS.constraints) || [];
+    const q = pool[Math.floor(Math.random() * pool.length)];
+    const r = Math.random();
+
+    if (r < 0.45) return q;
+    if (r < 0.8 && angles.length) return `${q} (${angles[Math.floor(Math.random() * angles.length)]})`;
+    if (constraints.length) return `${q} — ${constraints[Math.floor(Math.random() * constraints.length)]}`;
+    return q;
+  }
+
+  function loadSeen() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
+  }
+  function saveSeen(obj) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch {}
+  }
+
+  window.AD_RICH_PROMPT = {
+    detectMoodKey,
+    next(modeKey, forceNew) {
+      const seen = loadSeen();
+      const list = Array.isArray(seen[modeKey]) ? seen[modeKey] : [];
+      if (!forceNew && list.length) return list[list.length - 1];
+
+      let candidate = buildPrompt(modeKey);
+      let guard = 0;
+      while (list.includes(candidate) && guard < 15) {
+        candidate = buildPrompt(modeKey);
+        guard += 1;
+      }
+      seen[modeKey] = [...list.slice(-39), candidate];
+      saveSeen(seen);
+      return candidate;
+    }
   };
+})();
+        </script>
+<!-- À Deux 7/7 : Synchronisation -->
+<script>
+(function () {
+  const games = window.AD_GAMES;
+  const scenes = window.AD_SCENES;
+  const engine = window.AD_RICH_PROMPT;
+  const banner = document.getElementById("ad-universe-banner");
+  if (!games || !scenes || !engine || !banner) return;
 
-  function currentVibe() {
-    return document.body.dataset.vibe || "deep";
-  }
+  const VIBE_TO_MOOD = { deep: "deep", taquin: "tease", drole: "funny", hot: "hot", ultra_perverse: "extreme" };
+  let activeTrap = null;
 
-  function currentGameKey() {
+  function ensureOptions() {
     const sel = document.getElementById("gameSelect");
-    const val = (sel && (sel.value || sel.options[sel.selectedIndex]?.text) || "").toLowerCase();
-    if (val.includes("listen") || val.includes("écoute")) return "listen_no_judge";
-    if (val.includes("blind") || val.includes("aveugle")) return "blind_bloomy";
-    if (val.includes("rage")) return "rage_bait";
-    if (val.includes("cadavre")) return "cadavre_exquis";
-    if (val.includes("double_sens") || val.includes("double-sens")) return "double_sens";
-    if (val.includes("proces") || val.includes("procès")) return "proces_mauvaise_foi";
-    if (val.includes("mytho")) return "vrai_mytho_tabou";
-    if (val.includes("roulette")) return "roulette_gage";
-    if (val.includes("trap") || val.includes("piège")) return "trap_cards";
-    return "double_miroir";
+    if (!sel) return;
+    const existing = new Set(Array.from(sel.options).map(o => (o.value || "").toLowerCase()));
+    games.forEach(g => {
+      if (!existing.has(g.key)) {
+        const opt = document.createElement("option");
+        opt.value = g.key;
+        opt.textContent = g.label;
+        sel.appendChild(opt);
+      }
+    });
   }
 
-  function syncFromHub() {
-    const vibe = currentVibe();
-    const mood = VIBE_TO_MOOD[vibe] || "deep";
-    const gameKey = currentGameKey();
-    const game = data.games[gameKey] || data.games.double_miroir;
-    const list = data.prompts[mood] || data.prompts.deep;
+  function currentGame() {
+    const sel = document.getElementById("gameSelect");
+    const raw = sel ? (sel.value || sel.options[sel.selectedIndex]?.text || "").toLowerCase() : "";
+    return games.find(g => raw.includes(g.key) || raw.includes(g.label.toLowerCase().slice(0, 8))) || games[0];
+  }
+
+  function renderTrap() {
+    const el = document.getElementById("ad-trap-status");
+    if (!el) return;
+    const map = {
+      renvoi: "Renvoi actif : l'autre répond à ta place.",
+      inversion: "Inversion active : les prédictions sont inversées.",
+      detail: "Détail actif : exige un fait précis."
+    };
+    el.textContent = activeTrap ? "Piège : " + map[activeTrap] : "Piège : aucun (clique sur Renvoi, Inversion ou Détail)";
+  }
+
+  function sync(forceNewPrompt) {
+    ensureOptions();
+    const game = currentGame();
+    const mood = engine.detectMoodKey();
+    const meta = scenes[mood] || scenes.deep;
 
     banner.dataset.mood = mood;
-
     const svgBox = document.getElementById("ad-universe-svg");
     if (svgBox && svgBox.dataset.mood !== mood) {
-      svgBox.innerHTML = data.scenes[mood] || data.scenes.deep;
+      svgBox.innerHTML = meta.svg;
       svgBox.dataset.mood = mood;
     }
 
     const titleEl = document.getElementById("ad-universe-title");
-    if (titleEl) titleEl.textContent = `${game.label} — ${vibe.toUpperCase()}`;
+    if (titleEl) titleEl.textContent = `${game.label} — ${meta.label} (${meta.hint})`;
 
     const ruleEl = document.getElementById("ad-rule-text");
     if (ruleEl) ruleEl.textContent = game.rule;
 
     const promptEl = document.getElementById("ad-prompt-text");
-    if (promptEl) promptEl.textContent = list[promptIndex % list.length];
+    if (promptEl) promptEl.textContent = engine.next(game.key, Boolean(forceNewPrompt));
 
-    const trapEl = document.getElementById("ad-trap-status");
-    if (trapEl) {
-      const map = {
-        Renvoi: "Renvoi actif — l'autre doit répondre à ta place.",
-        Inversion: "Inversion active — les rôles de prédiction sont inversés.",
-        Détail: "Détail actif — exige un fait précis, pas une généralité."
-      };
-      trapEl.textContent = activeTrap ? "Piège : " + (map[activeTrap] || activeTrap) : "Piège : aucun";
-    }
+    renderTrap();
   }
 
-  const trapBar = document.getElementById("trapBar");
-  if (trapBar) {
-    trapBar.addEventListener("click", (ev) => {
-      const btn = ev.target.closest("button");
-      if (!btn) return;
-      const trap = (btn.dataset.trap || btn.textContent || "").trim();
-      if (!trap) return;
-      activeTrap = activeTrap === trap ? null : trap;
-      syncFromHub();
-    });
-  }
+  document.addEventListener("change", (ev) => {
+    if (ev.target && ev.target.id === "gameSelect") sync(true);
+  });
 
-  const gameSelect = document.getElementById("gameSelect");
-  if (gameSelect) gameSelect.addEventListener("change", syncFromHub);
-
-  const newTurnBtn = document.getElementById("newTurnBtn");
-  if (newTurnBtn) {
-    newTurnBtn.addEventListener("click", () => {
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button,[role='button']");
+    if (!btn) return;
+    const txt = (btn.dataset.trap || btn.textContent || "").trim().toLowerCase();
+    if (txt.includes("renvoi")) activeTrap = activeTrap === "renvoi" ? null : "renvoi";
+    else if (txt.includes("inversion")) activeTrap = activeTrap === "inversion" ? null : "inversion";
+    else if (txt.includes("détail") || txt.includes("detail")) activeTrap = activeTrap === "detail" ? null : "detail";
+    else if (btn.id === "newTurnBtn" || txt.includes("nouvelle manche")) {
       activeTrap = null;
-      promptIndex += 1;
-      setTimeout(syncFromHub, 80);
-    });
-  }
+      setTimeout(() => sync(true), 60);
+      return;
+    }
+    setTimeout(() => sync(false), 60);
+  });
 
-  const bodyObserver = new MutationObserver(syncFromHub);
-  bodyObserver.observe(document.body, { attributes: true, attributeFilter: ["data-vibe"] });
+  new MutationObserver(() => sync(false)).observe(document.body, {
+    attributes: true,
+    attributeFilter: ["data-vibe", "class", "style"]
+  });
 
-  syncFromHub();
+  window.AD_DATA = { games, scenes, vibes: VIBE_TO_MOOD };
+  sync(false);
 })();
-    </script>
+        </script>
+
     
