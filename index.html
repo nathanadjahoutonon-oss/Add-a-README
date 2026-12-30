@@ -751,77 +751,7 @@
     if (box) box.textContent = `Erreur JS : ${e.message} (ligne ${e.lineno || "?"})`;
   });
 })();
-  (() => {
-  document.getElementById("adeux-safe-jump")?.remove();
-  document.getElementById("adeux-real-toggle")?.remove();
-
-  const btn = document.createElement("button");
-  btn.id = "adeux-real-toggle";
-  btn.type = "button";
-  btn.textContent = "Accueil / Jeu";
-  btn.style.cssText = [
-    "position:fixed",
-    "right:12px",
-    "bottom:12px",
-    "z-index:2147483647",
-    "padding:10px 14px",
-    "border-radius:999px",
-    "background:#e11d48",
-    "color:#fff",
-    "border:1px solid rgba(255,255,255,0.35)",
-    "font-size:12px",
-    "font-weight:700",
-    "cursor:pointer",
-    "box-shadow:0 6px 20px rgba(0,0,0,0.45)"
-  ].join(";");
-
-  let step = 0;
-
-  function findHomeOrEntry() {
-    const candidates = [...document.querySelectorAll("section, div, main, header")];
-    return candidates.find((el) => {
-      if (el.id === "a-deux-game-bar" || el.contains(document.getElementById("a-deux-game-bar"))) return false;
-      const txt = (el.textContent || "").toLowerCase();
-      return (txt.includes("maison") || txt.includes("entrer") || txt.includes("connect")) && el.offsetHeight > 80;
-    }) || null;
-  }
-
-  function forceScroll(el, topFallback = 0) {
-    if (el) {
-      el.scrollIntoView({ behavior: "auto", block: "start" });
-      let p = el.parentElement;
-      while (p && p !== document.body) {
-        if (p.scrollHeight > p.clientHeight + 20) p.scrollTop = el.offsetTop - 16;
-        p = p.parentElement;
-      }
-    }
-    window.scrollTo({ top: topFallback, behavior: "auto" });
-    document.documentElement.scrollTop = topFallback;
-    document.body.scrollTop = topFallback;
-  }
-
-  btn.addEventListener("click", () => {
-    const gameBar = document.getElementById("a-deux-game-bar");
-    const homeEl = findHomeOrEntry();
-
-    // Si un onglet/bouton de navigation natif existe en haut, on le laisse prioritaire uniquement au retour
-    if (step === 0) {
-      if (gameBar) {
-        const y = Math.max(0, gameBar.getBoundingClientRect().top + window.scrollY - 24);
-        forceScroll(gameBar, y);
-      }
-      btn.textContent = "Aller en haut";
-      step = 1;
-    } else {
-      forceScroll(homeEl, 0);
-      btn.textContent = "Accueil / Jeu";
-      step = 0;
-    }
-  });
-
-  document.body.appendChild(btn);
-})();
-      
+  
   </script>
 </body>
 </html>
