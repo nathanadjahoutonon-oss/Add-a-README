@@ -751,7 +751,7 @@
     if (box) box.textContent = `Erreur JS : ${e.message} (ligne ${e.lineno || "?"})`;
   });
 })();
-   (function initAdeuxFloatingToggle() {
+  function initAdeuxFloatingToggle() {
   if (document.getElementById("adeux-toggle-fab")) return;
 
   const fab = document.createElement("button");
@@ -848,28 +848,7 @@
       movedBar = false;
     }
 
-    if (bar) {
-      bar.style.removeProperty("position");
-      bar.style.removeProperty("left");
-      bar.style.removeProperty("right");
-      bar.style.removeProperty("bottom");
-      bar.style.removeProperty("max-height");
-      bar.style.removeProperty("overflow-y");
-      bar.style.removeProperty("z-index");
-      bar.style.setProperty("z-index", "999", "important");
-    }
-
-    showingGame = false;
-    fab.textContent = "Voir le jeu";
-  }
-
-  fab.addEventListener("click", () => {
-    if (showingGame) showWriteView();
-    else showGameView();
-  });
-
-  document.body.appendChild(fab);
-})();
+    
       
   </script>
 </body>
