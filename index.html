@@ -751,47 +751,23 @@
     if (box) box.textContent = `Erreur JS : ${e.message} (ligne ${e.lineno || "?"})`;
   });
 })();
-  (function twoPagesToggleAdeux() {
-  const BTN_ID = "adeux-switch-page-btn";
-  document.getElementById(BTN_ID)?.remove();
-
-  const btn = document.createElement("button");
-  btn.id = BTN_ID;
-  btn.type = "button";
-  btn.textContent = "Page Jeu";
-  btn.style.cssText =
-    "position:fixed;right:12px;bottom:12px;z-index:2147483647;padding:10px 14px;border-radius:999px;background:#e11d48;color:#fff;border:none;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;";
-
-  let onGamePage = false;
-
-  function setGameOnly(active) {
-    const bar = document.getElementById("a-deux-game-bar");
-    if (!bar) return;
-
-    // Cache ou réaffiche les enfants directs de body sauf la barre et le bouton
-    [...document.body.children].forEach((el) => {
-      if (el === btn || el.contains(bar) || el === bar) return;
-      if (active) {
-        if (el.style.display !== "none") el.dataset.prevDisplay = el.style.display || "";
-        el.style.display = "none";
-      } else if ("prevDisplay" in el.dataset) {
-        el.style.display = el.dataset.prevDisplay;
-        delete el.dataset.prevDisplay;
-      }
-    });
-
-    bar.style.display = "flex";
-    bar.style.visibility = "visible";
-    bar.style.opacity = "1";
-    onGamePage = active;
-    btn.textContent = active ? "Page Principale" : "Page Jeu";
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
-
-  btn.addEventListener("click", () => setGameOnly(!onGamePage));
-  document.body.appendChild(btn);
+  // À coller UNIQUEMENT si tu veux un bouton qui ne cache rien (scroll simple)
+(() => {
+  document.getElementById("adeux-switch-page-btn")?.remove();
+  document.getElementById("adeux-safe-jump")?.remove();
+  const b = document.createElement("button");
+  b.id = "adeux-safe-jump";
+  b.type = "button";
+  b.textContent = "Jeu / Haut";
+  b.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:2147483647;padding:9px 13px;border-radius:999px;background:#14161c;color:#fff;border:1px solid #fff3;font-size:12px;cursor:pointer;";
+  let toGame = true;
+  b.onclick = () => {
+    const target = toGame ? document.getElementById("a-deux-game-bar") : document.body;
+    (target || document.body).scrollIntoView({ behavior: "smooth", block: "start" });
+    toGame = !toGame;
+  };
+  document.body.appendChild(b);
 })();
-      
     
   </script>
 </body>
