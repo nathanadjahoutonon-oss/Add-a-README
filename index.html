@@ -339,6 +339,45 @@
       render(); await syncPush();
     });
     channel?.addEventListener("message", (ev) => { if (ev.data?.room === state.room && ev.data?.snap) { applySnapshot(ev.data.snap); render(); } });
+      const MINI_GAMES_PACK_1 = {
+  pile_ou_face: {
+    label: "Pile ou face",
+    rule: "50/50 : double validation 2/2 avant révélation. Pont WhatsApp si channel === 'whatsapp'.",
+    modes: {
+      profond: [
+        { text: "Qui a le plus gardé le silence pour éviter une dispute ?", channel: "app" },
+        { text: "Qui encaisse le plus les non-dits sans le montrer ?", channel: "app" },
+        { text: "Qui a le plus changé d'avis sur nous cette année ?", channel: "app" },
+        { text: "Envoie un point WhatsApp après avoir écrit le souvenir qui te marque le plus.", channel: "whatsapp" }
+      ],
+      taquin: [
+        { text: "Qui fait semblant d'avoir raison le plus longtemps ?", channel: "app" },
+        { text: "Qui lance la pique la plus rapide avant de sourire ?", channel: "app" },
+        { text: "Qui est le plus mauvais perdant en façade ?", channel: "app" },
+        { text: "Preuve WhatsApp : photo cadrée sur ta posture de 'j'ai raison' (sans nudité).", channel: "whatsapp" }
+      ],
+      drole: [
+        { text: "Qui perd son sang-froid en 2 secondes chrono ?", channel: "app" },
+        { text: "Qui a l'excuse la plus improbable en retard ?", channel: "app" },
+        { text: "Qui déclenche un fou rire au pire moment ?", channel: "app" },
+        { text: "Preuve WhatsApp : un objet absurde à portée de main en ce moment.", channel: "whatsapp" }
+      ],
+      hot: [
+        { text: "Qui craque en premier sur un regard appuyé ?", channel: "app" },
+        { text: "Qui fait durer l'attente exprès pour tester l'autre ?", channel: "app" },
+        { text: "Qui répond le plus vite quand le ton monte ?", channel: "app" },
+        { text: "Preuve WhatsApp : photo cadrée sur un détail de ta tenue (sans visage ni nudité).", channel: "whatsapp" }
+      ],
+      pervers: [
+        { text: "Qui garde le contrôle quand l'autre hésite à valider ?", channel: "app" },
+        { text: "Qui ferait basculer une soirée calme en défi à sens unique ?", channel: "app" },
+        { text: "Qui impose la règle la plus stricte sans ciller ?", channel: "app" },
+        { text: "Preuve WhatsApp : cadrage serré de mise en scène, l'autre devine la suite.", channel: "whatsapp" }
+      ]
+    }
+  }
+};
+      
   </script>
 </body>
 </html>
