@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>À Deux — Jeu</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f1115; color: #f3f4f6; min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
+    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #181b22; border: 1px solid #2a2f3a; border-radius: 14px; padding: 16px; }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    p { margin: 0 0 10px; color: #cbd5e1; line-height: 1.45; }
+    input, textarea, select, button { width: 100%; border-radius: 10px; border: 1px solid #343b49; padding: 11px 12px; font-size: 1rem; background: #101318; color: #fff; }
+    textarea { min-height: 92px; resize: vertical; }
+    button { background: #e11d48; border: none; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #262b36; border: 1px solid #3b4252; }
+    .row { display: flex; gap: 8px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #262b36; font-size: 0.85rem; color: #fda4af; }
+    .answer-box { background: #11141a; border: 1px dashed #475569; border-radius: 10px; padding: 12px; margin-top: 8px; }
+    .small { font-size: 0.85rem; color: #94a3b8; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="lobby" class="card">
+      <h1>À Deux</h1>
+      <p class="small">Salon temps réel — réponse cachée jusqu'à révélation.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input id="playerName" placeholder="Ton prénom (ex. Nathan)" />
+        <button id="createBtn">Créer un salon</button>
+        <div class="row">
+          <input id="joinCode" placeholder="Code salon (ex. AB12CD)" style="text-transform:uppercase;" />
+          <button id="joinBtn" class="secondary" style="width:auto; padding:0 18px;">Rejoindre</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="game" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <span class="badge" id="roomBadge">Salon</span>
+        <button id="shareWa" class="secondary" style="width:auto; padding:7px 12px; font-size:0.9rem;">WhatsApp</button>
+      </div>
+      <div class="small" id="playersInfo" style="margin-bottom:10px;"></div>
+      <div id="cardPrompt" style="font-size:1.1rem; font-weight:600; margin-bottom:10px;">Chargement...</div>
+
+      <div id="answerArea" style="display:flex; flex-direction:column; gap:8px;">
+        <textarea id="answerInput" placeholder="Écris ta réponse en secret..."></textarea>
+        <button id="submitAnswer">Verrouiller ma réponse</button>
+      </div>
+
+      <div id="revealArea" class="hidden">
+        <div class="answer-box">
+          <div class="small" id="labelA">Joueur A</div>
+          <div id="textA"></div>
+        </div>
+        <div class="answer-box">
+          <div class="small" id="labelB">Joueur B</div>
+          <div id="textB"></div>
+        </div>
+        <button id="nextTurnBtn" style="margin-top:12px;">Carte suivante</button>
+      </div>
+      <p class="small" id="statusMsg" style="margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://fxpnkcjsqghsjbiyvlgt.supabase.co';
+    const SUPABASE_ANON_KEY = 'Sb_publishable_3Dr3yOr027A8wZUY6grIzg_hAq3J8ES';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const FALLBACK_CARDS = [
+      "Quel est ton meilleur souvenir ensemble ?",
+      "Qu'est-ce qui te fait toujours sourire chez moi ?",
+      "Quel voyage à deux tu veux faire en premier ?",
+      "Quelle habitude de moi tu trouves attachante ?",
+      "Si on avait une soirée libre sans écran, on ferait quoi ?"
+    ];
+
+    const state = {
+      room: null,
+      playerId: localStorage.getItem('adeux_pid') || crypto.randomUUID(),
+      playerName: localStorage.getItem('adeux_name') || '',
+      role: null,
+      turn: null,
+      cards: [],
+      channel: null
+    };
+    localStorage.setItem('adeux_pid', state.playerId);
+
+    const $ = (id) => document.getElementById(id);
+    if (state.playerName) $('playerName').value = state.playerName;    if (state.playerName) $('playerName').value = state.playerName;
+
+    function makeCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      }
+        async function loadCards() {
+      const { data } = await sb.from('cards').select('*').order('id', { ascending: true });
+      state.cards = (data && data.length) ? data.map(c => c.prompt || c.text || c.question || String(c.id)) : FALLBACK_CARDS;
+    }
+
+    async function ensureTurn(roomId, index = 0) {
+      const { data: existing } = await sb.from('turns').select('*').eq('room_id', roomId).eq('turn_index', index).maybeSingle();
+      if (existing) return existing;
+      const prompt = state.cards[index % state.cards.length] || FALLBACK_CARDS[0];
+      const { data: created } = await sb.from('turns').insert({
+        room_id: roomId,
+        turn_index: index,
+        prompt,
+        status: 'waiting'
+      }).select().single();
+      return created;
+    }
+
+    function render() {
+      if (!state.room) return;
+      $('lobby').classList.add('hidden');
+      $('game').classList.remove('hidden');
+      $('roomBadge').textContent = `Salon ${state.room.code}`;
+      const pA = state.room.player_a_name || 'En attente...';
+      const pB = state.room.player_b_name || 'En attente...';
+      $('playersInfo').textContent = `Joueurs : ${pA} · ${pB}`;
+
+      const t = state.turn;
+      if (!t) return;
+      $('cardPrompt').textContent = t.prompt;
+
+      const myAnswer = state.role === 'a' ? t.answer_a : t.answer_b;
+      const bothAnswered = Boolean(t.answer_a && t.answer_b);
+      const revealed = t.status === 'revealed' || bothAnswered;
+
+      if (revealed) {
+        $('answerArea').classList.add('hidden');
+        $('revealArea').classList.remove('hidden');
+        $('labelA').textContent = state.room.player_a_name || 'Joueur A';
+        $('labelB').textContent = state.room.player_b_name || 'Joueur B';
+        $('textA').textContent = t.answer_a || '—';
+        $('textB').textContent = t.answer_b || '—';
+        $('statusMsg').textContent = 'Réponses révélées.';
+      } else {
+        $('answerArea').classList.remove('hidden');
+        $('revealArea').classList.add('hidden');
+        $('answerInput').value = myAnswer || '';
+        $('submitAnswer').disabled = Boolean(myAnswer);
+        $('statusMsg').textContent = myAnswer ? 'Réponse verrouillée, en attente de l’autre...' : 'À toi de répondre.';
+      }
+    }
+
+    function subscribeRoom(roomId) {
+      if (state.channel) sb.removeChannel(state.channel);
+      state.channel = sb.channel(`room-${roomId}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` }, (p) => {
+          if (p.new) { state.room = p.new; render(); }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'turns', filter: `room_id=eq.${roomId}` }, (p) => {
+          if (p.new && (!state.turn || p.new.turn_index >= state.turn.turn_index)) {
+            state.turn = p.new;
+            render();
+          }
+        })
+        .subscribe();
+    }
+
+    async function enterRoom(room, role) {
+      state.room = room;
+      state.role = role;
+      localStorage.setItem('adeux_room_code', room.code);
+      await loadCards();
+      state.turn = await ensureTurn(room.id, room.current_turn || 0);
+      subscribeRoom(room.id);
+      render();
+    }
+
+    $('createBtn').onclick = async () => {
+      const name = ($('playerName').value || 'Joueur A').trim();
+      localStorage.setItem('adeux_name', name);
+      const code = makeCode();
+      const { data: room, error } = await sb.from('rooms').insert({
+        code,
+        player_a_id: state.playerId,
+        player_a_name: name,
+        current_turn: 0
+      }).select().single();
+      if (error) { alert(error.message); return; }
+      await enterRoom(room, 'a');
+    };
+
+    $('joinBtn').onclick = async () => {
+      const code = ($('joinCode').value || '').trim().toUpperCase();
+      if (!code) return;
+      const name = ($('playerName').value || 'Joueur B').trim();
+      localStorage.setItem('adeux_name', name);
+      let { data: room, error } = await sb.from('rooms').select('*').eq('code', code).single();
+      if (error || !room) { alert('Salon introuvable'); return; }
+      let role = 'b';
+      if (room.player_a_id === state.playerId) role = 'a';
+      else if (!room.player_b_id || room.player_b_id === state.playerId) {
+        const { data: updated } = await sb.from('rooms')
+          .update({ player_b_id: state.playerId, player_b_name: name })
+          .eq('id', room.id).select().single();
+        if (updated) room = updated;
+      }
+      await enterRoom(room, role);
+    };
+
+    $('submitAnswer').onclick = async () => {
+      const text = ($('answerInput').value || '').trim();
+      if (!text || !state.turn) return;
+      const patch = state.role === 'a' ? { answer_a: text } : { answer_b: text };
+      const otherAlready = state.role === 'a' ? state.turn.answer_b : state.turn.answer_a;
+      if (otherAlready) patch.status = 'revealed';
+      const { data: updated } = await sb.from('turns').update(patch).eq('id', state.turn.id).select().single();
+      if (updated) { state.turn = updated; render(); }
+    };
+
+    $('nextTurnBtn').onclick = async () => {
+      if (!state.room || !state.turn) return;
+      const nextIdx = state.turn.turn_index + 1;
+      await sb.from('rooms').update({ current_turn: nextIdx }).eq('id', state.room.id);
+      state.turn = await ensureTurn(state.room.id, nextIdx);
+      render();
+    };
+
+    $('shareWa').onclick = () => {
+      if (!state.room) return;
+      const msg = `Rejoins mon salon À Deux : code ${state.room.code} — ${location.href}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+  </script>
+</body>
+</html>
+
+
+
+    
