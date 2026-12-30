@@ -716,7 +716,42 @@
   resetTimer();
   renderCard(false);
 })();
-    
+   (function fixLayersAndLogErrorsAdeux() {
+  if (!document.getElementById("adeux-layer-fix")) {
+    const style = document.createElement("style");
+    style.id = "adeux-layer-fix";
+    style.textContent = `
+      #a-deux-game-bar,
+      #a-deux-game-bar * {
+        box-sizing: border-box;
+      }
+      #a-deux-game-bar {
+        position: relative !important;
+        z-index: 999 !important;
+        isolation: isolate !important;
+        clear: both !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+      .modal:not(.open):not(.active):not(.show),
+      .overlay:not(.open):not(.active):not(.show) {
+        display: none !important;
+        pointer-events: none !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  if (window.__adeuxErrorTrap) return;
+  window.__adeuxErrorTrap = true;
+
+  window.addEventListener("error", (e) => {
+    const box = document.getElementById("gameCardBox");
+    if (box) box.textContent = `Erreur JS : ${e.message} (ligne ${e.lineno || "?"})`;
+  });
+})();
+      
   </script>
 </body>
 </html>
