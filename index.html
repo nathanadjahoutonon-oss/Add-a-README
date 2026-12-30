@@ -339,6 +339,191 @@
       render(); await syncPush();
     });
     channel?.addEventListener("message", (ev) => { if (ev.data?.room === state.room && ev.data?.snap) { applySnapshot(ev.data.snap); render(); } });
+      (function initAdeuxGamesData() {
+  if (window.ADEUX_GAMES_80) return;
+
+  const MODES_PER_GAME = {
+    pile_ou_face: {
+      label: "Pile ou face",
+      modes: {
+        appel_duel: "Appel & Duel",
+        regle_parole: "Règle de parole",
+        avantage_duo: "Avantage duo",
+        risque_gage: "Risque & gage"
+      }
+    },
+    defi_30s: {
+      label: "Défi 30s",
+      modes: {
+        express_oral: "Express oral",
+        ecriture_flash: "Écriture flash",
+        imagination: "Imagination",
+        duo_memoire: "Duo & mémoire"
+      }
+    },
+    action_verite: {
+      label: "Action ou Vérité express",
+      modes: {
+        verite_douce: "Vérité douce",
+        verite_piquante: "Vérité piquante",
+        action_vocal: "Action vocal / texte",
+        action_photo: "Action photo / décor"
+      }
+    },
+    vrai_faux: {
+      label: "Vrai / Faux",
+      modes: {
+        habitudes_chat: "Habitudes chat",
+        reactions_duo: "Réactions duo",
+        instinct_jeu: "Instinct de jeu",
+        confidences_vrai_faux: "Confidences V/F"
+      }
+    }
+  };
+
+  const BASES = {
+    appel_duel: [
+      "Appelle Pile ou Face avant le lancer : gain = tu choisis qui répond en premier.",
+      "Appelle Pile ou Face : gain = double mise sur la manche suivante.",
+      "Appelle Pile ou Face : gain = l'autre doit justifier sa réponse en 1 phrase.",
+      "Appelle Pile ou Face : gain = tu imposes l'ordre de parole.",
+      "Appelle Pile ou Face : gain = tu prends la main sur le prochain tirage."
+    ],
+    regle_parole: [
+      "Règle de parole : 0 emoji autorisé pendant 2 échanges.",
+      "Règle de parole : réponses limitées à 5 mots maximum.",
+      "Règle de parole : interdiction de dire 'peut-être' ou 'bof'.",
+      "Règle de parole : chaque phrase doit finir par une question.",
+      "Règle de parole : ton ultra sérieux exigé sur ce tour."
+    ],
+    avantage_duo: [
+      "Avantage duo : 1 renvoi gratuit activé pour ton camp.",
+      "Avantage duo : tu vois l'indice avant de trancher.",
+      "Avantage duo : droit de repêcher la manche précédente.",
+      "Avantage duo : bonus de +1 point si réponse rapide.",
+      "Avantage duo : tu choisis le prochain mode de ce jeu."
+    ],
+    risque_gage: [
+      "Risque & gage : raté = un gage libre envoyé via l'appli.",
+      "Risque & gage : raté = consigne photo anodine à valider.",
+      "Risque & gage : raté = vocal de 5 secondes obligatoire.",
+      "Risque & gage : raté = tu cèdes ton joker de manche.",
+      "Risque & gage : raté = l'autre fixe la prochaine contrainte."
+    ],
+    express_oral: [
+      "30s Express oral : cite 3 détails précis de votre dernière discussion.",
+      "30s Express oral : résume votre duo comme un commentateur sportif.",
+      "30s Express oral : donne 2 qualités + 1 défaut assumé de l'autre.",
+      "30s Express oral : cite 3 chansons qui collent à l'instant.",
+      "30s Express oral : fais le bilan de la semaine en 10 secondes."
+    ],
+    ecriture_flash: [
+      "30s Écriture flash : rédige un faux SMS urgent mais drôle.",
+      "30s Écriture flash : écris la pire excuse crédible pour un retard.",
+      "30s Écriture flash : invente une légende de photo pour ce soir.",
+      "30s Écriture flash : écris un message de bienvenue à 3h du matin.",
+      "30s Écriture flash : résume votre histoire en une phrase choc."
+    ],
+    imagination: [
+      "30s Imagination : invente le titre d'un film sur votre duo.",
+      "30s Imagination : crée un slogan publicitaire pour le salon.",
+      "30s Imagination : imagine votre scénario dans 5 ans en 2 phrases.",
+      "30s Imagination : invente un surnom de super-héros pour l'autre.",
+      "30s Imagination : décris votre QG idéal à distance."
+    ],
+    duo_memoire: [
+      "30s Duo & mémoire : rappelle le premier sujet qui vous a fait rire.",
+      "30s Duo & mémoire : cite 2 manies typiques de l'autre à l'écrit.",
+      "30s Duo & mémoire : retrouve un souvenir commun précis.",
+      "30s Duo & mémoire : nomme le plat/goûter qui revient le plus.",
+      "30s Duo & mémoire : cite un moment où vous étiez 100% synchro."
+    ],
+    verite_douce: [
+      "Vérité douce : quel détail t'a marqué dès vos débuts ?",
+      "Vérité douce : quelle habitude de l'autre te rassure le plus ?",
+      "Vérité douce : quel compliment aimerais-tu recevoir plus souvent ?",
+      "Vérité douce : quel est ton meilleur souvenir de discussion ?",
+      "Vérité douce : qu'est-ce qui te fait sourire à coup sûr ?"
+    ],
+    verite_piquante: [
+      "Vérité piquante : quel message as-tu écrit puis effacé ?",
+      "Vérité piquante : qu'est-ce qui t'agace le plus vite chez l'autre ?",
+      "Vérité piquante : as-tu déjà fait semblant de comprendre ?",
+      "Vérité piquante : quelle question tu n'as jamais osé poser ?",
+      "Vérité piquante : quel est ton pire réflexe en conversation ?"
+    ],
+    action_vocal: [
+      "Action vocal/texte : envoie un vocal avec voix de présentateur.",
+      "Action vocal/texte : annonce ton humeur en bulletin météo.",
+      "Action vocal/texte : envoie ton dernier autocollant ou GIF.",
+      "Action vocal/texte : change ta ponctuation pendant 2 messages.",
+      "Action vocal/texte : fais une déclaration en 4 mots max."
+    ],
+    action_photo: [
+      "Action photo/décor : montre un objet sur ton bureau/table.",
+      "Action photo/décor : photo anodine de ta boisson ou tasse.",
+      "Action photo/décor : cadrage serré sur tes chaussures ou chaussettes.",
+      "Action photo/décor : photo du ciel ou de la fenêtre actuelle.",
+      "Action photo/décor : selfie grimace flouté ou recadré."
+    ],
+    habitudes_chat: [
+      "Vrai/Faux Habitudes chat : tu relis d'anciens messages cette semaine.",
+      "Vrai/Faux Habitudes chat : tu tapes souvent puis tu raccourcis.",
+      "Vrai/Faux Habitudes chat : tu vérifies le statut en ligne souvent.",
+      "Vrai/Faux Habitudes chat : tu préfères les vocaux courts aux pavés.",
+      "Vrai/Faux Habitudes chat : tu gardes des brouillons sans envoyer."
+    ],
+    reactions_duo: [
+      "Vrai/Faux Réactions duo : un retard de réponse te stresse vite.",
+      "Vrai/Faux Réactions duo : tu devines l'humeur à la ponctuation.",
+      "Vrai/Faux Réactions duo : tu préfères plaisanter pour détendre.",
+      "Vrai/Faux Réactions duo : tu notes mentalement les petits détails.",
+      "Vrai/Faux Réactions duo : tu replies vite même fatigué."
+    ],
+    instinct_jeu: [
+      "Vrai/Faux Instinct jeu : tu sais déjà ta réponse avant la fin.",
+      "Vrai/Faux Instinct jeu : tu préfères un gage drôle à un défi long.",
+      "Vrai/Faux Instinct jeu : tu gardes ton joker pour la fin.",
+      "Vrai/Faux Instinct jeu : tu tentes le bluff même sans certitude.",
+      "Vrai/Faux Instinct jeu : tu rejouerais ce mode tout de suite."
+    ],
+    confidences_vrai_faux: [
+      "Vrai/Faux Confidences : tu caches quand tu es épuisé.",
+      "Vrai/Faux Confidences : tu es plus franc à l'écrit qu'à l'oral.",
+      "Vrai/Faux Confidences : tu as déjà changé d'avis grâce à l'autre.",
+      "Vrai/Faux Confidences : tu retiens mieux les mots que les dates.",
+      "Vrai/Faux Confidences : tu as déjà mis un mode avion pour souffler."
+    ]
+  };
+
+  function build20Cards(gameKey, modeKey, modeTitle) {
+    const list = BASES[modeKey] || [];
+    return Array.from({ length: 20 }, (_, i) => {
+      const base = list[i % list.length] || "";
+      const variant = Math.floor(i / Math.max(list.length, 1)) + 1;
+      return {
+        id: `${gameKey}_${modeKey}_${i + 1}`,
+        modeKey,
+        modeTitle,
+        text: variant === 1 ? base : `${base} (Variante ${variant})`
+      };
+    });
+  }
+
+  const games = {};
+  Object.entries(MODES_PER_GAME).forEach(([gameKey, cfg]) => {
+    const byMode = {};
+    const all = [];
+    Object.entries(cfg.modes).forEach(([modeKey, modeTitle]) => {
+      const cards = build20Cards(gameKey, modeKey, modeTitle);
+      byMode[modeKey] = cards;
+      all.push(...cards);
+    });
+    games[gameKey] = { label: cfg.label, modes: cfg.modes, byMode, all };
+  });
+
+  window.ADEUX_GAMES_80 = games;
+})();
       
   </script>
 </body>
