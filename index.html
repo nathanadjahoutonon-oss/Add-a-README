@@ -751,6 +751,125 @@
     if (box) box.textContent = `Erreur JS : ${e.message} (ligne ${e.lineno || "?"})`;
   });
 })();
+   (function initAdeuxFloatingToggle() {
+  if (document.getElementById("adeux-toggle-fab")) return;
+
+  const fab = document.createElement("button");
+  fab.id = "adeux-toggle-fab";
+  fab.type = "button";
+  fab.textContent = "Voir le jeu";
+  fab.style.cssText = [
+    "position:fixed",
+    "right:12px",
+    "bottom:12px",
+    "z-index:99999",
+    "padding:9px 14px",
+    "border-radius:999px",
+    "border:1px solid rgba(255,255,255,0.25)",
+    "background:#14161c",
+    "color:#fff",
+    "font-size:13px",
+    "cursor:pointer",
+    "box-shadow:0 6px 20px rgba(0,0,0,0.35)"
+  ].join(";");
+
+  let showingGame = false;
+  let movedBar = false;
+  let origParent = null;
+  let origNext = null;
+  const hiddenEls = [];
+
+  function findFullscreenCover(bar) {
+    const candidates = [...document.querySelectorAll("div, section, main, aside, form")];
+    return candidates.filter((el) => {
+      if (el === fab || el.contains(fab)) return false;
+      if (bar && (el === bar || el.contains(bar) || bar.contains(el))) return false;
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      const isOverlay =
+        (s.position === "fixed" || s.position === "sticky" || s.position === "absolute") &&
+        r.width >= window.innerWidth * 0.8 &&
+        r.height >= window.innerHeight * 0.65 &&
+        s.display !== "none" &&
+        s.visibility !== "hidden";
+      return isOverlay;
+    });
+  }
+
+  function showGameView() {
+    const bar = document.getElementById("a-deux-game-bar");
+    if (!bar) return;
+
+    const covers = findFullscreenCover(bar);
+    covers.forEach((el) => {
+      hiddenEls.push({
+        el,
+        display: el.style.display,
+        pointerEvents: el.style.pointerEvents
+      });
+      el.style.setProperty("display", "none", "important");
+      el.style.setProperty("pointer-events", "none", "important");
+    });
+
+    if (!movedBar) {
+      origParent = bar.parentElement;
+      origNext = bar.nextSibling;
+      document.body.appendChild(bar);
+      movedBar = true;
+    }
+
+    bar.style.setProperty("position", "fixed", "important");
+    bar.style.setProperty("left", "12px", "important");
+    bar.style.setProperty("right", "12px", "important");
+    bar.style.setProperty("bottom", "60px", "important");
+    bar.style.setProperty("max-height", "75vh", "important");
+    bar.style.setProperty("overflow-y", "auto", "important");
+    bar.style.setProperty("z-index", "99998", "important");
+    bar.style.setProperty("display", "flex", "important");
+
+    showingGame = true;
+    fab.textContent = "Retour écriture";
+  }
+
+  function showWriteView() {
+    const bar = document.getElementById("a-deux-game-bar");
+    while (hiddenEls.length) {
+      const item = hiddenEls.pop();
+      item.el.style.display = item.display;
+      item.el.style.pointerEvents = item.pointerEvents;
+    }
+
+    if (bar && movedBar && origParent) {
+      if (origNext && origNext.parentNode === origParent) {
+        origParent.insertBefore(bar, origNext);
+      } else {
+        origParent.appendChild(bar);
+      }
+      movedBar = false;
+    }
+
+    if (bar) {
+      bar.style.removeProperty("position");
+      bar.style.removeProperty("left");
+      bar.style.removeProperty("right");
+      bar.style.removeProperty("bottom");
+      bar.style.removeProperty("max-height");
+      bar.style.removeProperty("overflow-y");
+      bar.style.removeProperty("z-index");
+      bar.style.setProperty("z-index", "999", "important");
+    }
+
+    showingGame = false;
+    fab.textContent = "Voir le jeu";
+  }
+
+  fab.addEventListener("click", () => {
+    if (showingGame) showWriteView();
+    else showGameView();
+  });
+
+  document.body.appendChild(fab);
+})();
       
   </script>
 </body>
