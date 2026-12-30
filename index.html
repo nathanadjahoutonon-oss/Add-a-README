@@ -751,7 +751,25 @@
     if (box) box.textContent = `Erreur JS : ${e.message} (ligne ${e.lineno || "?"})`;
   });
 })();
-  
+  (() => {
+  ["adeux-toggle-fab", "adeux-scroll-fab", "adeux-btn-fix", "adeux-switch-page-btn", "adeux-safe-jump", "adeux-real-toggle"]
+    .forEach((id) => document.getElementById(id)?.remove());
+
+  const style = document.createElement("style");
+  style.id = "adeux-opaque-fix";
+  style.textContent = `
+    #a-deux-game-bar {
+      background: #1a0d12 !important;
+      opacity: 1 !important;
+      backdrop-filter: none !important;
+    }
+    .modal-backdrop, .overlay, [class*="backdrop"], [class*="overlay"] {
+      pointer-events: none;
+    }
+  `;
+  document.head.appendChild(style);
+})();
+      
   </script>
 </body>
 </html>
