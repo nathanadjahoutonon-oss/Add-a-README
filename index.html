@@ -751,77 +751,55 @@
     if (box) box.textContent = `Erreur JS : ${e.message} (ligne ${e.lineno || "?"})`;
   });
 })();
-  (function mountAdeuxToggleSafe() {
-  function run() {
-    document.getElementById("adeux-toggle-fab")?.remove();
+  (function resetAdeuxToggleOnce() {
+  const oldFab = document.getElementById("adeux-toggle-fab");
+  if (!oldFab) return;
 
-    const fab = document.createElement("button");
-    fab.id = "adeux-toggle-fab";
-    fab.type = "button";
-    fab.textContent = "Aller au jeu";
-    fab.style.cssText = [
-      "position:fixed",
-      "right:12px",
-      "bottom:12px",
-      "z-index:2147483647",
-      "padding:9px 14px",
-      "border-radius:999px",
-      "border:1px solid rgba(255,255,255,0.35)",
-      "background:#14161c",
-      "color:#fff",
-      "font-size:13px",
-      "font-weight:600",
-      "cursor:pointer",
-      "box-shadow:0 6px 20px rgba(0,0,0,0.4)"
-    ].join(";");
+  // 1. Supprime tous les anciens écouteurs click en clonant le bouton
+  const fab = oldFab.cloneNode(true);
+  oldFab.replaceWith(fab);
+  fab.textContent = "Jeu / Écriture";
 
-    let mode = "top";
+  let step = 0;
 
-    function clearInlineOverrides(bar) {
-      if (!bar) return;
-      ["position", "left", "right", "bottom", "max-height", "overflow-y", "z-index", "display"].forEach((p) =>
-        bar.style.removeProperty(p)
-      );
-      bar.style.setProperty("z-index", "999", "important");
+  function findWriteArea() {
+    return (
+      document.querySelector("#answerInput, #freeGageInput, textarea, [contenteditable='true']") ||
+      document.querySelector("input[type='text']") ||
+      null
+    );
+  }
+
+  function scrollToEl(el) {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const y = window.scrollY + rect.top - 80;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  }
+
+  fab.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+
+    const gameBar = document.getElementById("a-deux-game-bar");
+    const writeArea = findWriteArea();
+
+    if (step === 0) {
+      if (gameBar) scrollToEl(gameBar);
+      fab.textContent = "Écriture";
+      step = 1;
+    } else if (step === 1) {
+      if (writeArea) scrollToEl(writeArea);
+      fab.textContent = "Haut";
+      step = 2;
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      fab.textContent = "Jeu / Écriture";
+      step = 0;
     }
-
-    fab.addEventListener("click", () => {
-      const bar = document.getElementById("a-deux-game-bar");
-      const answer = document.querySelector("#answerInput") || document.querySelector("textarea");
-
-      // Annule tout masquage forcé laissé par l'ancien bouton
-      document.querySelectorAll("[data-adeux-hidden]").forEach((el) => {
-        el.style.removeProperty("display");
-        el.style.removeProperty("pointer-events");
-        el.removeAttribute("data-adeux-hidden");
-      });
-      clearInlineOverrides(bar);
-
-      if (mode === "top") {
-        bar?.scrollIntoView({ behavior: "smooth", block: "center" });
-        fab.textContent = "Écriture";
-        mode = "write";
-      } else if (mode === "write") {
-        (answer || document.body).scrollIntoView({ behavior: "smooth", block: "center" });
-        fab.textContent = "Haut / Duo";
-        mode = "duo";
-      } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        fab.textContent = "Aller au jeu";
-        mode = "top";
-      }
-    });
-
-    (document.body || document.documentElement).appendChild(fab);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", run, { once: true });
-  } else {
-    run();
-  }
+  });
 })();
-
+    
   </script>
 </body>
 </html>
